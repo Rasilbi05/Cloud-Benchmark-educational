@@ -1,0 +1,115 @@
+# ==============================================================================
+# 1. SEGURIDAD, CREDENCIALES Y CLAVES CLOUD (CRÍTICO - AWS / AZURE / SSH)
+# ==============================================================================
+*.pem
+*.ppk
+*.key
+*.pub
+*.cer
+*.crt
+*.pfx
+.env
+.env.*
+!.env.example
+*credentials*
+*secret*
+config.json
+.aws/
+.azure/
+
+# ==============================================================================
+# 2. INFRAESTRUCTURA COMO CÓDIGO (TERRAFORM / PULUMI / SCRIPTS)
+# ==============================================================================
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ==============================================================================
+# 3. PYTHON (APP WEB FLASK/FASTAPI Y ANÁLISIS CON PANDAS/MATPLOTLIB)
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter / Testing / Caché
+.ipynb_checkpoints
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==============================================================================
+# 4. JAVASCRIPT / NODE / K6 (PRUEBAS DE CARGA)
+# ==============================================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+# Nota: si queréis subir los resultados de k6 a results/raw/, no ignoramos .json/.csv
+# salvo archivos temporales locales:
+*.tmp
+*.temp
+
+# ==============================================================================
+# 5. SISTEMAS OPERATIVOS (WINDOWS, MACOS, LINUX)
+# ==============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+
+# ==============================================================================
+# 6. EDITORES E IDEs (VS CODE, PYCHARM, VIM)
+# ==============================================================================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
