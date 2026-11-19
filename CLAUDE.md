@@ -46,7 +46,7 @@ Fuera de alcance (no lo introduzcas, ni siquiera como "mejora"): **contenedores/
 ## Estructura del repositorio
 
 ```
-app/              Aplicación web sin estado: Nginx + Python (Flask o FastAPI, pendiente de decidir)
+app/              Aplicación web sin estado: Nginx + Gunicorn + Flask
 infra/aws/        Scripts de creación y destrucción en AWS (AWS CLI)
 infra/azure/      Scripts de creación y destrucción en Azure (Azure CLI)
 load-tests/       Escenarios k6: línea base, rampa, pico, fallo
@@ -65,6 +65,13 @@ Crea las carpetas a medida que hagan falta; no generes estructura vacía de rell
 - Endpoint de CPU con coste por petición **controlable por parámetro** (p. ej. número de iteraciones), para que la carga sea la misma en las dos nubes.
 - Conviene que la respuesta incluya el identificador de la instancia que la atiende: sirve para ver el reparto y la prueba de fallo.
 - Instalación en la VM mediante un script de arranque (`cloud-init`/user-data) común a ambas nubes.
+- **Cómo se sirve importa más que el framework.** Nginx como proxy inverso delante de un servidor de aplicación con **varios procesos worker** (como mínimo uno por vCPU; las VMs tienen 2). Un solo proceso Python solo usa un núcleo por el GIL, y el endpoint de CPU saturaría ese worker.
+- **`/health` nunca debe quedar bloqueado por el endpoint de CPU.** Si un worker ocupado hace que el balanceador marque la instancia como caída, se falsean las pruebas de pico y de fallo. Comprueba siempre que `/health` responde mientras hay carga de CPU.
+- **Paridad estricta entre nubes:** mismas versiones de Python y de las dependencias (fijadas en `requirements.txt` con versión exacta), mismo servidor de aplicación y **mismo número de workers** en AWS y en Azure. El número de workers influye directamente en el punto de saturación que se mide: regístralo en el plan de pruebas.
+- **Decisión del grupo: Flask + Gunicorn (workers síncronos), detrás de Nginx.** No uses FastAPI. Motivo: es lo más sencillo de montar, documentar y explicar, y su comportamiento con carga de CPU es fácil de interpretar al analizar la saturación.
+  - Fija en `requirements.txt` las versiones exactas de Flask y Gunicorn.
+  - Número de workers: empieza con 2 (uno por vCPU) y cámbialo solo de forma deliberada y **igual en las dos nubes**; se ajusta en las pruebas piloto y se registra en el plan de pruebas.
+  - Cada worker síncrono atiende una petición cada vez: asegúrate de que `/health` sigue respondiendo con el endpoint de CPU bajo carga (si hace falta, más workers que vCPU).
 
 ### Infraestructura (`infra/`)
 - AWS CLI y Azure CLI en scripts Bash (`set -euo pipefail`). Terraform solo si el grupo lo decide más adelante.
@@ -135,7 +142,6 @@ Cada día de retraso en una entrega penaliza 0,25 puntos. La demo en directo nec
 ## Pendiente de decidir (pregunta, no supongas)
 
 - Región de cada nube.
-- Flask o FastAPI para la app.
 - Umbrales de autoescalado (métrica, porcentaje, cooldown): se ajustan en las pruebas piloto.
 - Duración y número de usuarios virtuales de cada escenario k6.
 - Si se usa Terraform o se queda en scripts de CLI.

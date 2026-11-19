@@ -51,13 +51,13 @@ Cada escenario se ejecuta **tres veces por nube**, en las mismas condiciones.
 | Herramienta | Uso |
 | --- | --- |
 | `k6` | Generar la carga y exportar resultados (JSON/CSV) |
-| Nginx + Python (Flask o FastAPI) | Aplicación de prueba sin estado |
+| Nginx + Gunicorn + Flask | Aplicación de prueba sin estado |
 | AWS CLI y Azure CLI (Terraform, si hay tiempo) | Crear y destruir los entornos con scripts |
 | `stress-ng` y comandos de la CLI | Provocar carga de CPU y detener instancias en la prueba de fallo |
 | Python (`pandas`, `matplotlib`) | Análisis de resultados y gráficas |
 
 ## Estructura del repositorio
-- `/app`: Aplicación web sin estado (Python + Nginx) con endpoints `/health` y carga de CPU.
+- `/app`: Aplicación web sin estado (Flask + Gunicorn + Nginx) con endpoints `/health` y carga de CPU.
 - `/infra/aws` e `/infra/azure`: Scripts de creación y destrucción rápida de recursos.
 - `/load-tests`: Escenarios reproducibles en `k6` (Línea base, Rampa, Pico, Fallo).
 - `/results`: Datos en bruto (`raw/`) y scripts de análisis/gráficas (`analysis/`).
