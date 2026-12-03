@@ -24,18 +24,33 @@ Cualquiera de los tres puede estar usando este fichero. Si un cambio toca una ca
 
 ## Arquitectura de referencia (idéntica en las dos nubes)
 
+Decidida el 3 dic 2026 tras comprobar las cuotas y restricciones de las cuentas de estudiante (ver «Restricciones de las cuentas» más abajo y `docs/incidencias.md`).
+
 | Elemento | AWS | Azure |
 | --- | --- | --- |
-| SO | Ubuntu Server LTS 24.04 (o 22.04, la misma en ambas) | ídem |
-| Servidores web | EC2 `t3.medium` (2 vCPU, 4 GiB) | `Standard_B2s` (2 vCPU, 4 GiB) |
-| Autoescalado | EC2 Auto Scaling, mín. 2, máx. 4, en 2 zonas de disponibilidad | Virtual Machine Scale Sets, mín. 2, máx. 4, en 2 zonas |
+| Región | `eu-north-1` (Estocolmo) | `belgiumcentral` (Bélgica Central) |
+| Cuenta / suscripción | Cuenta de Jose Carlos | Grupo y balanceador: suscripción de Hugo · Generador: suscripción de Jose Carlos |
+| SO | Ubuntu Server 24.04 LTS | Ubuntu Server 24.04 LTS |
+| Servidores web | EC2 `t3.medium` (2 vCPU, 4 GiB, *burstable*) | `Standard_B2als_v2` (2 vCPU, 4 GiB, *burstable*) |
+| Autoescalado | EC2 Auto Scaling, **mín. 2, máx. 3**, en **1 zona** | Virtual Machine Scale Sets, **mín. 2, máx. 3**, en **1 zona** (zona 1 de la suscripción de Hugo) |
 | Balanceador L7 | Application Load Balancer | Application Gateway |
 | Red | VPC + Security Groups | Virtual Network + NSG |
 | Métricas | CloudWatch | Azure Monitor |
-| Generador de carga | 1 EC2 `t3.medium` en la misma región | 1 `Standard_B2s` en la misma región |
-| Control de gasto | AWS Budgets | Cost Management + Budgets |
+| Generador de carga | 1 EC2 `t3.medium` en la misma región, en una zona distinta a la del grupo | 1 `Standard_B2als_v2` en la misma región, en la suscripción de Jose Carlos (zona 2 de su suscripción) |
+| Control de gasto | AWS Budgets | Cost Management + Budgets (en las dos suscripciones de Azure) |
 
-Una región por nube, preferiblemente cercanas. Ambas familias son *burstable*: tenlo en cuenta al diseñar pruebas largas y trátalo como limitación, no lo ocultes.
+Las dos familias son *burstable*: tenlo en cuenta al diseñar pruebas largas (créditos de CPU) y trátalo como limitación, no lo ocultes.
+
+### Restricciones de las cuentas (no las rediseñes sin preguntar)
+
+- **AWS:** la cuenta pertenece a una organización con una política (SCP) que **solo permite `eu-north-1`**; en el resto de regiones cualquier llamada a EC2 se deniega. Tampoco permite consultar Service Quotas. El límite de vCPU es 16 (sobra para esta arquitectura).
+- **Azure (Azure for Students):** cada suscripción tiene **6 vCPU en total por región**, solo puede desplegar en 5 regiones permitidas por política (Bélgica Central, Alemania Centro-Oeste, Polonia Central, Norte de Italia y Este de Noruega) y **no admite aumentos de cuota**. La disponibilidad de tamaños y zonas cambia entre suscripciones. Con todo ello, la única opción viable fue `Standard_B2als_v2` en Bélgica Central, disponible en una sola zona.
+- **Consecuencias que debes respetar:**
+  - El grupo llega como máximo a 3 VMs (3 × 2 vCPU = 6, toda la cuota de Hugo). Por eso el generador de Azure va en otra suscripción, y por paridad el máximo también es 3 en AWS.
+  - El grupo va en **una sola zona en las dos nubes**, por paridad, aunque AWS permitiría más.
+  - **Prueba de fallo:** lánzala con el grupo en **2 instancias**, nunca en el máximo, para que quede cuota para la VM de reemplazo. En Azure, una VM parada sin desasignar (*stop* en lugar de *deallocate*) sigue consumiendo cuota.
+  - Los números de zona de Azure son propios de cada suscripción: la «zona 1» de Hugo y la «zona 2» de Jose Carlos no tienen por qué ser centros de datos distintos. Dentro de la región la latencia es de pocos milisegundos; anótalo como detalle en la documentación.
+  - Las regiones de las dos nubes no están próximas. No afecta a las medidas porque cada generador está en la región de su entorno, pero es una diferencia que se documenta.
 
 **Paridad entre nubes:** cuando cambies un parámetro en una nube (tamaño, mín./máx., umbral de escalado, intervalo y ruta del health check, cooldown, imagen, puerto, timeouts…), comprueba y señala el equivalente en la otra. Si no existe un equivalente exacto, dilo y anótalo como diferencia para la documentación.
 
@@ -76,7 +91,8 @@ Crea las carpetas a medida que hagan falta; no generes estructura vacía de rell
 ### Infraestructura (`infra/`)
 - AWS CLI y Azure CLI en scripts Bash (`set -euo pipefail`). Terraform solo si el grupo lo decide más adelante.
 - **Cada script de creación tiene su script de destrucción**, y el de destrucción se escribe y prueba a la vez que el de creación, no después.
-- Todos los recursos con un prefijo/etiqueta común (p. ej. `acpd-bench`) para poder localizarlos y borrarlos todos. En Azure, todo dentro de un único grupo de recursos para que destruir sea borrar el grupo.
+- Todos los recursos con un prefijo/etiqueta común (p. ej. `acpd-bench`) para poder localizarlos y borrarlos todos. En Azure, el entorno va en un único grupo de recursos de la suscripción de Hugo y el generador en otro grupo de recursos de la suscripción de Jose Carlos: destruir es borrar los dos grupos.
+- En `infra/azure/`, separa el script del entorno (balanceador, red y grupo autoescalado) del script del generador, porque se ejecutan en suscripciones distintas. La suscripción se elige con `az account set` o con una variable de entorno, nunca escribiendo su ID en el repo.
 - Parámetros (región, tamaños, mín./máx., umbrales) en variables al principio del script o en un fichero de configuración, nunca repetidos por el código.
 - Los scripts deben poder repetirse sin efectos raros y mostrar al final lo necesario para continuar (IP/DNS del balanceador, nombres de recursos).
 
@@ -141,7 +157,6 @@ Cada día de retraso en una entrega penaliza 0,25 puntos. La demo en directo nec
 
 ## Pendiente de decidir (pregunta, no supongas)
 
-- Región de cada nube.
 - Umbrales de autoescalado (métrica, porcentaje, cooldown): se ajustan en las pruebas piloto.
 - Duración y número de usuarios virtuales de cada escenario k6.
 - Si se usa Terraform o se queda en scripts de CLI.

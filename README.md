@@ -14,15 +14,27 @@ Montamos la misma arquitectura web balanceada y con escalado automático en AWS 
 Cada guía paso a paso la prueba un integrante distinto del que la escribió, y cada parte de la documentación la revisa otro integrante.
 
 ## Arquitectura de referencia
-- **SO base**: Ubuntu Server LTS (24.04 / 22.04) en todas las máquinas de ambas nubes.
-- **Instancias**: `t3.medium` (AWS) / `Standard_B2s` (Azure), 2 vCPU y 4 GiB — Grupo autoescalado de 2 a 4 VMs en 2 zonas de disponibilidad + 1 VM generadora de carga en la misma región.
-- **Balanceadores L7**: Application Load Balancer (AWS) / Application Gateway (Azure).
-- **Escalado automático**: EC2 Auto Scaling (AWS) / Virtual Machine Scale Sets (Azure).
-- **Red**: VPC y Security Groups (AWS) / Virtual Network y NSG (Azure).
-- **Monitorización**: CloudWatch (AWS) / Azure Monitor (Azure).
-- **Control de gasto**: AWS Budgets / Azure Cost Management y Budgets.
+| Elemento | AWS | Azure |
+| --- | --- | --- |
+| Región | `eu-north-1` (Estocolmo) | `belgiumcentral` (Bélgica Central) |
+| SO | Ubuntu Server 24.04 LTS | Ubuntu Server 24.04 LTS |
+| Servidores web | `t3.medium` (2 vCPU, 4 GiB) | `Standard_B2als_v2` (2 vCPU, 4 GiB) |
+| Grupo autoescalado | EC2 Auto Scaling, de 2 a 3 VMs en 1 zona | Virtual Machine Scale Sets, de 2 a 3 VMs en 1 zona |
+| Balanceador L7 | Application Load Balancer | Application Gateway |
+| Generador de carga | 1 × `t3.medium` en la misma región | 1 × `Standard_B2als_v2` en la misma región (otra suscripción) |
+| Red | VPC y Security Groups | Virtual Network y NSG |
+| Monitorización | CloudWatch | Azure Monitor |
+| Control de gasto | AWS Budgets | Azure Cost Management y Budgets |
 
-Una región por nube, preferiblemente cercanas entre sí. Los tamaños son orientativos y se ajustarán a las cuotas y créditos disponibles. Ambas familias son *burstable* (CPU limitada), lo que se tratará como limitación del estudio.
+Ambas familias de máquinas son *burstable* (CPU limitada), lo que se tratará como limitación del estudio.
+
+### Cambios respecto a la planificación inicial
+La planificación preveía grupos de 2 a 4 VMs repartidos en 2 zonas y regiones cercanas entre sí. Las cuentas educativas lo han impedido, y se ha ajustado manteniendo la paridad entre nubes:
+- **AWS**: la política de la organización de la cuenta solo permite la región `eu-north-1`.
+- **Azure for Students**: 6 vCPU por región y suscripción, sin posibilidad de aumento, despliegue limitado a cinco regiones y disponibilidad de tamaños distinta en cada suscripción. La única combinación viable ha sido `Standard_B2als_v2` en Bélgica Central, en una sola zona.
+- Por ello el grupo escala **de 2 a 3 VMs en una sola zona** en las dos nubes, y el generador de carga de Azure se despliega en la suscripción de otro integrante para no consumir la cuota del grupo.
+
+El detalle de las comprobaciones realizadas está en `docs/incidencias.md`.
 
 ## Escenarios de prueba
 Cada escenario se ejecuta **tres veces por nube**, en las mismas condiciones.
@@ -43,7 +55,7 @@ Cada escenario se ejecuta **tres veces por nube**, en las mismas condiciones.
 - Coste de cada sesión de pruebas.
 
 ## Alcance
-**Incluye**: AWS y Azure con una región cada una; máquinas virtuales, balanceador L7, autoescalado y monitorización nativa; aplicación sintética con endpoints de salud y de uso intensivo de CPU.
+**Incluye**: AWS (`eu-north-1`) y Azure (`belgiumcentral`), una región cada una; máquinas virtuales, balanceador L7, autoescalado y monitorización nativa; aplicación sintética con endpoints de salud y de uso intensivo de CPU.
 
 **No incluye** (queda como trabajo futuro): bases de datos gestionadas, CDN, contenedores, Kubernetes, servicios sin servidor, despliegues multirregión, seguridad avanzada y optimización de costes en profundidad. El balanceador L4 (Network Load Balancer / Azure Load Balancer) es una posible ampliación.
 
