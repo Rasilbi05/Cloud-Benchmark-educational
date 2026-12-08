@@ -86,7 +86,7 @@ Crea las carpetas a medida que hagan falta; no generes estructura vacía de rell
 - **Decisión del grupo: Flask + Gunicorn (workers síncronos), detrás de Nginx.** No uses FastAPI. Motivo: es lo más sencillo de montar, documentar y explicar, y su comportamiento con carga de CPU es fácil de interpretar al analizar la saturación.
   - Fija en `requirements.txt` las versiones exactas de Flask y Gunicorn.
   - Número de workers: empieza con 2 (uno por vCPU) y cámbialo solo de forma deliberada y **igual en las dos nubes**; se ajusta en las pruebas piloto y se registra en el plan de pruebas.
-  - Cada worker síncrono atiende una petición cada vez: asegúrate de que `/health` sigue respondiendo con el endpoint de CPU bajo carga (si hace falta, más workers que vCPU).
+  - Cada worker síncrono atiende una petición cada vez, así que con carga de CPU todos pueden estar ocupados. Por eso **`/health` lo responde Nginx directamente, sin pasar por Gunicorn** (ver «Contrato de la app»). No subas el número de workers ni uses hilos (`gthread`) para resolverlo.
 
 #### Contrato de la app 
 
@@ -94,10 +94,27 @@ Crea las carpetas a medida que hagan falta; no generes estructura vacía de rell
 | --- | --- |
 | Puerto público | **80/TCP**, servido por Nginx. Es el puerto al que apuntan el ALB (*target group*) y el Application Gateway (*backend pool*), y el único abierto hacia las VMs desde el balanceador. |
 | Servidor de aplicación | Gunicorn en `127.0.0.1:8000` (solo local, Nginx hace de proxy inverso), workers síncronos, 2 para empezar. |
-| Salud | `GET /health` → **200**, cuerpo `ok` (`text/plain`). Sin trabajo de CPU ni acceso a nada externo. Es la ruta del *health check* en las dos nubes. |
-| CPU | `GET /work?n=<iteraciones>` → **200**. Coste proporcional a `n` (p. ej. `n` rondas de SHA-256 encadenadas). `n` es obligatorio y entero positivo; si falta, no es válido o supera `N_MAX`, responde **400**. |
-| Tope | `N_MAX` como variable de configuración de la app (no repetida en el código), igual en las dos nubes. Su valor se fija en las pruebas piloto. |
+| Salud | `GET /health` → **200**, cuerpo `ok` (`text/plain`), **respondido por Nginx** (`location = /health { return 200 "ok"; }`), sin pasar por Gunicorn. Es la ruta del *health check* en las dos nubes. |
+| CPU | `GET /work?n=<iteraciones>` → **200**. Coste proporcional a `n` (p. ej. `n` rondas de SHA-256 encadenadas). `n` es obligatorio y entero positivo; si falta, no es válido o supera `N_MAX`, responde **400** con JSON `{"error": "<motivo>"}`. |
+| Tope | `N_MAX` como variable de configuración de la app (no repetida en el código), igual en las dos nubes. **Valor inicial: 1 000 000**; se ajusta midiendo `ms` en local y en las pruebas piloto. La petición más cara debe quedar por debajo de los *timeouts* de Gunicorn, Nginx y los balanceadores, que van alineados en las dos nubes. |
 | Respuesta de `/work` | JSON `{"host": "<hostname>", "n": <n>, "ms": <tiempo de cálculo en ms>}`. `host` es `socket.gethostname()` y sirve para ver el reparto del balanceador y la prueba de fallo. |
+
+**Decisiones sobre `/health` (8 dic 2026)**
+- Se descartan más workers que vCPU (en el pico también se ocupan todos y `/health` vuelve a quedar en cola) y los workers con hilos (`gthread`, que cambian el significado de `/work` por el GIL).
+- Con Nginx respondiendo `/health`, se mantienen 2 workers síncronos (uno por vCPU) y el `/health` de la app es idéntico al del stub.
+- **Limitación a documentar:** si Gunicorn cae pero Nginx sigue vivo, el balanceador no lo detecta (saldrían 502). La prueba de fallo detiene la VM entera, así que no le afecta.
+
+**Estructura de `app/`**
+```
+app/app.py                 Flask: /work (y /health solo para pruebas en local)
+app/requirements.txt       Flask y Gunicorn con versión exacta
+app/gunicorn.conf.py       bind, workers, timeout, logs
+app/acpd-bench.service     Unidad systemd de Gunicorn (arranque y reinicio automáticos)
+app/nginx/acpd-bench.conf  Proxy a Gunicorn y /health respondido por Nginx
+app/cloud-init.yaml        user-data común a las dos nubes
+app/README.md              Cómo levantarla en local y en una VM
+```
+- **Pendiente de decidir:** cómo llega el código a la VM. Si el repo es público, `git clone` de un commit o tag fijo desde cloud-init; si es privado, los ficheros dentro de `cloud-init.yaml` con `write_files`.
 
 **Stub para los scripts de infraestructura** (mientras la app no esté lista): el cloud-init instala solo Nginx con
 
