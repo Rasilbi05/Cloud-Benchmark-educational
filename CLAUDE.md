@@ -88,8 +88,7 @@ Crea las carpetas a medida que hagan falta; no generes estructura vacía de rell
   - Número de workers: empieza con 2 (uno por vCPU) y cámbialo solo de forma deliberada y **igual en las dos nubes**; se ajusta en las pruebas piloto y se registra en el plan de pruebas.
   - Cada worker síncrono atiende una petición cada vez: asegúrate de que `/health` sigue respondiendo con el endpoint de CPU bajo carga (si hace falta, más workers que vCPU).
 
-#### Contrato de la app (fijo: los scripts de infraestructura y de k6 dependen de él)
-Cualquier cambio en esta tabla se acuerda en el grupo y se actualiza aquí antes de tocar código, porque afecta a los *health checks*, a los grupos de seguridad/NSG y a los escenarios k6 de las dos nubes.
+#### Contrato de la app 
 
 | Elemento | Valor |
 | --- | --- |
