@@ -36,6 +36,9 @@ worker_tmp_dir = "/dev/shm"
 # compartir y así el arranque es el mismo con o sin --preload.
 preload_app = False
 
+# No usamos `gunicornc`: sin socket de control no queda nada en /run ni en $HOME.
+control_socket_disable = True
+
 # Una sola línea por petición, con su tiempo de servicio en segundos (L) y el
 # PID del worker, útil para comprobar el reparto y depurar las pruebas.
 accesslog = "-"

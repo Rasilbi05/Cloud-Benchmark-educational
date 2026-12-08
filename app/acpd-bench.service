@@ -1,0 +1,45 @@
+[Unit]
+Description=ACPD benchmark app (Gunicorn + Flask)
+Documentation=https://github.com/Rasilbi05/Cloud-Benchmark-educational
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=acpd-bench
+Group=acpd-bench
+WorkingDirectory=/opt/acpd-bench/app
+
+# Tope de iteraciones de /work. Debe ser el mismo en AWS y en Azure y estar
+# por debajo de los timeouts de Nginx y de los balanceadores.
+Environment=N_MAX=1000000
+# /opt es de solo lectura (ProtectSystem=strict): no escribir __pycache__.
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+ExecStart=/opt/acpd-bench/venv/bin/gunicorn -c /opt/acpd-bench/app/gunicorn.conf.py
+ExecReload=/bin/kill -s HUP $MAINPID
+
+# El maestro recibe el SIGTERM y para a los workers en orden; si se pasa de
+# TimeoutStopSec (35 s, más que graceful_timeout), systemd mata el grupo.
+KillMode=mixed
+TimeoutStopSec=35
+
+Restart=always
+RestartSec=2
+
+# Endurecimiento: la app solo abre TCP en loopback y AF_UNIX (sd_notify),
+# no escribe en disco ni necesita privilegios.
+NoNewPrivileges=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
