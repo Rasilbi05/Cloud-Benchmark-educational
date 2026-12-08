@@ -88,6 +88,27 @@ Crea las carpetas a medida que hagan falta; no generes estructura vacía de rell
   - Número de workers: empieza con 2 (uno por vCPU) y cámbialo solo de forma deliberada y **igual en las dos nubes**; se ajusta en las pruebas piloto y se registra en el plan de pruebas.
   - Cada worker síncrono atiende una petición cada vez: asegúrate de que `/health` sigue respondiendo con el endpoint de CPU bajo carga (si hace falta, más workers que vCPU).
 
+#### Contrato de la app (fijo: los scripts de infraestructura y de k6 dependen de él)
+Cualquier cambio en esta tabla se acuerda en el grupo y se actualiza aquí antes de tocar código, porque afecta a los *health checks*, a los grupos de seguridad/NSG y a los escenarios k6 de las dos nubes.
+
+| Elemento | Valor |
+| --- | --- |
+| Puerto público | **80/TCP**, servido por Nginx. Es el puerto al que apuntan el ALB (*target group*) y el Application Gateway (*backend pool*), y el único abierto hacia las VMs desde el balanceador. |
+| Servidor de aplicación | Gunicorn en `127.0.0.1:8000` (solo local, Nginx hace de proxy inverso), workers síncronos, 2 para empezar. |
+| Salud | `GET /health` → **200**, cuerpo `ok` (`text/plain`). Sin trabajo de CPU ni acceso a nada externo. Es la ruta del *health check* en las dos nubes. |
+| CPU | `GET /work?n=<iteraciones>` → **200**. Coste proporcional a `n` (p. ej. `n` rondas de SHA-256 encadenadas). `n` es obligatorio y entero positivo; si falta, no es válido o supera `N_MAX`, responde **400**. |
+| Tope | `N_MAX` como variable de configuración de la app (no repetida en el código), igual en las dos nubes. Su valor se fija en las pruebas piloto. |
+| Respuesta de `/work` | JSON `{"host": "<hostname>", "n": <n>, "ms": <tiempo de cálculo en ms>}`. `host` es `socket.gethostname()` y sirve para ver el reparto del balanceador y la prueba de fallo. |
+
+**Stub para los scripts de infraestructura** (mientras la app no esté lista): el cloud-init instala solo Nginx con
+
+```nginx
+location = /health { default_type text/plain; return 200 "ok"; }
+location /work    { default_type application/json; return 200 '{"host":"$hostname","n":0,"ms":0}'; }
+```
+
+Así el balanceador, el autoescalado y el reparto se pueden probar sin la app. Cuando `app/` esté lista, solo cambia el cloud-init; las rutas y el puerto son los mismos.
+
 ### Infraestructura (`infra/`)
 - AWS CLI y Azure CLI en scripts Bash (`set -euo pipefail`). Terraform solo si el grupo lo decide más adelante.
 - **Cada script de creación tiene su script de destrucción**, y el de destrucción se escribe y prueba a la vez que el de creación, no después.
