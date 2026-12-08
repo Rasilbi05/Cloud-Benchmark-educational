@@ -84,11 +84,27 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
   - Un bucle de comprobación daba `DENEGADO` en zsh (macOS) aunque el acceso estaba bien. zsh no separa en palabras una variable sin comillas, así que `aws $c` recibía un único argumento inválido. Se corrige con `aws ${=c}`. En Bash no ocurre, y por eso los scripts del repo usan Bash.
 - **Pendiente:** roles de servicio de Elastic Load Balancing y de Auto Scaling, que `PowerUserAccess` no puede crear. Los crea Jose Carlos una sola vez.
 
+## INC-08 · Primer despliegue del entorno de Azure
+
+- **Fecha:** 8 dic 2026 · **Responsable:** Hugo
+- **Síntoma 1:** la comprobación de presupuesto de los scripts no encontraba ninguno (`az consumption budget list` devolvía una lista vacía) aunque existía el presupuesto «ACPD».
+  - **Causa:** en Azure for Students el presupuesto está creado en la **cuenta de facturación**, no en la suscripción, y ese comando solo mira la suscripción.
+  - **Solución:** la función `hay_presupuesto` de `infra/azure/config.sh` busca también en las cuentas de facturación (`Microsoft.Billing/billingAccounts/.../budgets`).
+- **Síntoma 2:** el primer lanzamiento de `crear-entorno.sh` terminó con código 0 tras las comprobaciones, sin crear nada.
+  - **Causa:** se editó el script mientras se ejecutaba. Bash lee los scripts por partes mientras los ejecuta, así que al cambiar el fichero perdió el hilo y terminó.
+  - **Solución:** volver a lanzarlo. No editar un script mientras se ejecuta.
+- **Síntoma 3:** las 2 VMs aparecían como `Unhealthy` en el Application Gateway (*Cannot connect to backend server*) y la IP pública devolvía 502.
+  - **Diagnóstico:** `az vmss run-command invoke ... --scripts "cloud-init status --long; systemctl is-active nginx"` mostró `Failed loading yaml blob. unacceptable character #xdcab` y Nginx sin instalar.
+  - **Causa:** el cloud-init tenía tildes y comillas angulares en los comentarios, y la terminal no tenía configurada la codificación (`LANG` vacío), así que Azure CLI envió esos caracteres mal codificados y cloud-init descartó el fichero entero.
+  - **Solución:** dejar los ficheros cloud-init solo con caracteres ASCII, borrar el VMSS y volver a crearlo con `./crear-entorno.sh vmss`. Las 2 VMs pasaron a `Healthy` y el reparto de 40 peticiones fue 21/19.
+  - **Lección:** el cloud-init común de `app/` también debe ser ASCII (o hay que exportar `LANG=es_ES.UTF-8` antes de lanzar los scripts).
+- **Decisión:** las VNets nuevas ya no tienen salida a Internet por defecto ([Default outbound access in Azure](https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access)), así que la subred de las VMs sale a Internet por un NAT Gateway.
+
 ---
 
 ## Pendiente
 
-- [ ] Presupuesto y alertas de gasto en las dos suscripciones de Azure y en la cuenta de AWS.
+- [ ] Presupuesto y alertas de gasto en las dos suscripciones de Azure y en la cuenta de AWS. (Suscripción de Hugo: hecho, presupuesto «ACPD» en la cuenta de facturación.)
 - [ ] Proveedores de Azure registrados (`Microsoft.Compute`, `Microsoft.Network`, `Microsoft.Insights`) en las dos suscripciones.
 - [ ] Roles de servicio de AWS creados (`elasticloadbalancing` y `autoscaling`).
 - [ ] Acceso de Raúl en las dos suscripciones de Azure y contraseña de consola en AWS.

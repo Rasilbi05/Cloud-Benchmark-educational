@@ -1,0 +1,22 @@
+#cloud-config
+# Stub de la app para probar la infraestructura sin app/ (ver "Contrato de la app" en CLAUDE.md).
+# Solo instala Nginx en el puerto 80 con /health y /work. Cuando app/ este lista,
+# se sustituye este fichero; las rutas y el puerto no cambian.
+# IMPORTANTE: solo caracteres ASCII (sin tildes). Ver INC-08 en docs/incidencias.md.
+package_update: true
+packages:
+  - nginx
+write_files:
+  - path: /etc/nginx/sites-available/default
+    content: |
+      server {
+        listen 80 default_server;
+        listen [::]:80 default_server;
+        server_name _;
+        location = /health { default_type text/plain; return 200 "ok"; }
+        location /work    { default_type application/json; return 200 '{"host":"$hostname","n":0,"ms":0}'; }
+        location /        { return 404; }
+      }
+runcmd:
+  - systemctl enable nginx
+  - systemctl restart nginx
