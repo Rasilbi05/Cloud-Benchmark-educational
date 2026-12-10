@@ -33,7 +33,7 @@ Cuando exista `app/cloud-init.yaml`, se usa en lugar del stub con `CLOUD_INIT=..
 | `comprobar-reparto.sh` | Solo lectura: salud de los backends y peticiones por host |
 | `crear-generador.sh` / `destruir-generador.sh` | VM con k6 en la suscripción del generador |
 | `cloud-init-stub.yaml` | Nginx con `/health` y `/work` de prueba (hasta que `app/` esté lista) |
-| `cloud-init-generador.yaml` | Instala k6 y stress-ng en el generador |
+| `cloud-init-generador.yaml` | Instala k6 (versión fija) y stress-ng en el generador. Idéntico al de `infra/aws/` |
 | `plantilla-vacia.json` | Plantilla ARM vacía que usan los scripts de destrucción |
 
 ## Pasos
@@ -48,7 +48,7 @@ Cada paso pide confirmación (escribe `crear`) y puede repetirse: si el recurso 
    VMSS de 2 `Standard_B2als_v2` con Ubuntu 24.04 en la zona 1, registradas en el pool del Application Gateway, con el cloud-init del stub.
 4. **Comprobar reparto:** `./comprobar-reparto.sh` → las peticiones a `/work` deben repartirse entre `acpdweb000000` y `acpdweb000001`.
 5. **Autoescalado:** `./crear-entorno.sh autoescalado` → regla de 2 a 3 VMs por CPU media.
-6. **Generador:** `./crear-generador.sh` (en la otra suscripción) y entrar por SSH.
+6. **Generador:** `./crear-generador.sh` (en la otra suscripción). Al terminar comprueba que k6 está instalado y muestra su versión y la orden SSH para entrar.
 7. **Al terminar la sesión:** `./destruir-entorno.sh` y `./destruir-generador.sh`, y comprobar que los grupos quedan vacíos.
 
 ## Decisiones de diseño

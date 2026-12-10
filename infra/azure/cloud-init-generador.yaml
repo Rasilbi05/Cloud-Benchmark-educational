@@ -1,14 +1,42 @@
 #cloud-config
 # VM generadora de carga: instala k6 desde el repositorio oficial de Grafana.
 # https://grafana.com/docs/k6/latest/set-up/install-k6/
+# PARIDAD: infra/aws/cloud-init-generador.yaml e infra/azure/cloud-init-generador.yaml
+# son identicos. Si cambias uno, copialo en el otro.
+# IMPORTANTE: solo caracteres ASCII (INC-08).
 package_update: true
 packages:
   - gnupg
   - ca-certificates
+  - curl
   - git
   - stress-ng
+write_files:
+  # Cada usuario virtual de k6 abre conexiones. El limite por defecto (1024 ficheros
+  # abiertos por sesion) se queda corto y los errores serian del generador, no de la nube.
+  # https://grafana.com/docs/k6/latest/set-up/fine-tune-os/
+  - path: /etc/security/limits.d/90-k6.conf
+    content: |
+      * soft nofile 65536
+      * hard nofile 65536
+  - path: /etc/sysctl.d/90-k6.conf
+    content: |
+      net.ipv4.ip_local_port_range = 1024 65535
+  # En un fichero aparte porque cloud-init ejecuta los textos de runcmd con sh, no con
+  # bash, y sh no admite "pipefail".
+  - path: /usr/local/sbin/instalar-k6.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      # Version fija: la misma en las dos nubes y en todas las repeticiones.
+      K6_VERSION="2.4.0"
+      sysctl --system > /dev/null
+      curl -fsSL --retry 5 https://dl.k6.io/key.gpg | gpg --dearmor --yes -o /usr/share/keyrings/k6-archive-keyring.gpg
+      chmod a+r /usr/share/keyrings/k6-archive-keyring.gpg
+      echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" > /etc/apt/sources.list.d/k6.list
+      apt-get update
+      DEBIAN_FRONTEND=noninteractive apt-get install -y "k6=${K6_VERSION}"
+      k6 version
 runcmd:
-  - gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
-  - echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" > /etc/apt/sources.list.d/k6.list
-  - apt-get update
-  - apt-get install -y k6
+  - [/usr/local/sbin/instalar-k6.sh]
