@@ -5,8 +5,14 @@
 #   1. crea el usuario de sistema sin shell `acpd-bench`
 #   2. clona el repositorio en el tag fijo `APP_REF` dentro de /opt/acpd-bench
 #   3. crea el venv e instala app/requirements.txt (versiones exactas)
-#   4. instala la configuración de Nginx y deshabilita el sitio por defecto
-#   5. instala la unidad systemd y arranca la aplicación
+#   4. instala la unidad systemd y arranca Gunicorn
+#   5. espera a que Gunicorn responda en 127.0.0.1:8000
+#   6. solo entonces activa Nginx y recarga; antes /health da 404 y el
+#      balanceador no manda tráfico a la VM
+#
+# El orden 4→5→6 es obligatorio (contrato del 10 dic): como /health lo responde
+# Nginx, activarlo antes de que Gunicorn esté listo haría que el balanceador
+# viera la VM sana y devolviera 502 justo durante el autoescalado.
 #
 # Cada paso es idempotente: se puede relanzar sin duplicar nada. El ref de la app
 # se cambia solo en APP_REF (ver docs/progreso-app-08-12-2026.md).
@@ -62,20 +68,39 @@ runcmd:
     "$DEST/venv/bin/pip" install --no-cache-dir --disable-pip-version-check \
         -r "$DEST/app/requirements.txt"
 
-    # 4) Nginx: puerto 80, /health propio y proxy de /work a Gunicorn
-    install -m 0644 "$DEST/app/nginx/acpd-bench.conf" /etc/nginx/conf.d/acpd-bench.conf
-    rm -f /etc/nginx/sites-enabled/default
-    nginx -t
-    systemctl reload-or-restart nginx
-
-    # 5) Servicio de la aplicación: habilitado y reiniciado con el código nuevo
+    # 4) Servicio de la aplicación: habilitado y arrancado con el código nuevo
     install -m 0644 "$DEST/app/acpd-bench.service" /etc/systemd/system/acpd-bench.service
     systemctl daemon-reload
     systemctl enable acpd-bench
     systemctl restart acpd-bench
 
-    # 6) Resumen en el log de cloud-init (journalctl -u cloud-init)
-    sleep 2
+    # 5) Esperar a que Gunicorn responda antes de tocar Nginx. Mientras no
+    #    responda, /health lo atiende el Nginx por defecto (404) y el
+    #    balanceador no manda tráfico a esta VM.
+    LISTO=0
+    for _ in $(seq 1 60); do
+        CODIGO=$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8000/work?n=1' || true)
+        if [ "$CODIGO" = "200" ]; then
+            LISTO=1
+            break
+        fi
+        sleep 1
+    done
+    if [ "$LISTO" -ne 1 ]; then
+        echo "ERROR: Gunicorn no responde en 60 s; no se activa Nginx" >&2
+        systemctl status acpd-bench --no-pager --lines=20 >&2 || true
+        journalctl -u acpd-bench --no-pager --lines=50 >&2 || true
+        exit 1
+    fi
+
+    # 6) Nginx: puerto 80, /health propio y proxy de /work a Gunicorn
+    install -m 0644 "$DEST/app/nginx/acpd-bench.conf" /etc/nginx/conf.d/acpd-bench.conf
+    rm -f /etc/nginx/sites-enabled/default
+    nginx -t
+    systemctl reload-or-restart nginx
+
+    # 7) Resumen en el log de cloud-init (journalctl -u cloud-init)
+    sleep 1
     systemctl is-active acpd-bench
     curl -fsS http://127.0.0.1/health
     echo

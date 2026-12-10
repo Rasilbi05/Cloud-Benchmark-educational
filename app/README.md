@@ -91,6 +91,11 @@ curl -s 'http://127.0.0.1/work?n=1000'
 ss -ltn | grep -E ':80|:8000'      # 80 en 0.0.0.0, 8000 solo en 127.0.0.1
 ```
 
+**El orden de arranque importa.** El cloud-init instala y arranca primero Gunicorn, espera (máximo
+60 s) a que `http://127.0.0.1:8000/work?n=1` devuelva `200` y **solo entonces** activa Nginx. Hasta ese
+momento `/health` da 404 con el Nginx por defecto, así que el balanceador no manda tráfico a la VM. Si
+Gunicorn no responde, el script no activa Nginx y la VM queda no sana (visible en el health check).
+
 ## Decisiones principales
 
 - **`/health` lo sirve Nginx** (`location = /health`) y no Gunicorn. Con 2 workers síncronos, bajo
@@ -103,6 +108,12 @@ ss -ltn | grep -E ':80|:8000'      # 80 en 0.0.0.0, 8000 solo en 127.0.0.1
 - **Timeouts alineados**: Gunicorn 30 s, Nginx 60 s y 60 s en los dos balanceadores; la petición más
   cara (`n = N_MAX`) queda muy por debajo.
 - **Misma zona horaria** (`Etc/UTC`) en las dos nubes, para cruzar logs y métricas.
+- **Dependencias fijadas también las indirectas**: en un venv limpio, `pip freeze` coincide exactamente
+  con `requirements.txt` (8 paquetes). Gunicorn no necesita `packaging` con los workers síncronos (solo
+  lo importa para `gevent`).
+- **Limitaciones asumidas**: clonar de GitHub e instalar de PyPI añade segundos al arranque de cada VM
+  nueva (igual en las dos nubes, no rompe la paridad); si GitHub o PyPI fallan durante una prueba, la VM
+  no queda lista. Ante una repetición anómala, mirar primero `cloud-init status --long`.
 
 ### Ref fijo: tag `app-v1`, no una rama ni un SHA
 
