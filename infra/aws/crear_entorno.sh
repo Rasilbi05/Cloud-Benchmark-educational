@@ -46,7 +46,7 @@ if [[ -z "${GEN_SSH_ORIGEN}" ]]; then
 fi
 
 if [[ "${1:-}" != "--si" ]]; then
-  echo "Se van a CREAR recursos de pago en ${AWS_REGION}: 1 ALB, de ${ASG_MIN} a ${ASG_MAX} VMs y 1 generador (${INSTANCE_TYPE})."
+  echo "Se van a CREAR recursos de pago en ${AWS_REGION}: 1 ALB, 1 NAT Gateway, de ${ASG_MIN} a ${ASG_MAX} VMs y 1 generador (${INSTANCE_TYPE})."
   read -r -p "¿Continuar? Escribe 'crear': " RESP
   [[ "${RESP}" == "crear" ]] || error "Cancelado."
 fi
@@ -80,6 +80,13 @@ IGW_ID=$(aws ec2 create-internet-gateway --region "${AWS_REGION}" \
   --query "InternetGateway.InternetGatewayId" --output text)
 aws ec2 attach-internet-gateway --region "${AWS_REGION}" --vpc-id "${VPC_ID}" --internet-gateway-id "${IGW_ID}"
 
+# Subred pública en la zona del grupo: balanceador y NAT Gateway
+SUBNET_PUB=$(aws ec2 create-subnet --region "${AWS_REGION}" --vpc-id "${VPC_ID}" \
+  --cidr-block 10.10.0.0/24 --availability-zone "${AZ_APP}" \
+  --tag-specifications "ResourceType=subnet,Tags=[{Key=Name,Value=${PROJECT_TAG}-subnet-pub},{Key=Project,Value=${PROJECT_TAG}}]" \
+  --query "Subnet.SubnetId" --output text)
+
+# Subred privada de las VMs web: salen a Internet por el NAT Gateway, como en Azure
 SUBNET_APP=$(aws ec2 create-subnet --region "${AWS_REGION}" --vpc-id "${VPC_ID}" \
   --cidr-block 10.10.1.0/24 --availability-zone "${AZ_APP}" \
   --tag-specifications "ResourceType=subnet,Tags=[{Key=Name,Value=${PROJECT_TAG}-subnet-app},{Key=Project,Value=${PROJECT_TAG}}]" \
@@ -90,15 +97,28 @@ SUBNET_GEN=$(aws ec2 create-subnet --region "${AWS_REGION}" --vpc-id "${VPC_ID}"
   --tag-specifications "ResourceType=subnet,Tags=[{Key=Name,Value=${PROJECT_TAG}-subnet-gen},{Key=Project,Value=${PROJECT_TAG}}]" \
   --query "Subnet.SubnetId" --output text)
 
-aws ec2 modify-subnet-attribute --region "${AWS_REGION}" --subnet-id "${SUBNET_APP}" --map-public-ip-on-launch
 aws ec2 modify-subnet-attribute --region "${AWS_REGION}" --subnet-id "${SUBNET_GEN}" --map-public-ip-on-launch
 
 RT_ID=$(aws ec2 create-route-table --region "${AWS_REGION}" --vpc-id "${VPC_ID}" \
   --tag-specifications "ResourceType=route-table,Tags=[{Key=Name,Value=${PROJECT_TAG}-rt},{Key=Project,Value=${PROJECT_TAG}}]" \
   --query "RouteTable.RouteTableId" --output text)
 aws ec2 create-route --region "${AWS_REGION}" --route-table-id "${RT_ID}" --destination-cidr-block 0.0.0.0/0 --gateway-id "${IGW_ID}" > /dev/null
-aws ec2 associate-route-table --region "${AWS_REGION}" --subnet-id "${SUBNET_APP}" --route-table-id "${RT_ID}" > /dev/null
+aws ec2 associate-route-table --region "${AWS_REGION}" --subnet-id "${SUBNET_PUB}" --route-table-id "${RT_ID}" > /dev/null
 aws ec2 associate-route-table --region "${AWS_REGION}" --subnet-id "${SUBNET_GEN}" --route-table-id "${RT_ID}" > /dev/null
+
+echo "Creando NAT Gateway (tarda un par de minutos)..."
+EIP_ID=$(aws ec2 allocate-address --region "${AWS_REGION}" --domain vpc \
+  --tag-specifications "ResourceType=elastic-ip,Tags=[{Key=Name,Value=${PROJECT_TAG}-eip-nat},{Key=Project,Value=${PROJECT_TAG}}]" \
+  --query "AllocationId" --output text)
+NAT_ID=$(aws ec2 create-nat-gateway --region "${AWS_REGION}" --subnet-id "${SUBNET_PUB}" --allocation-id "${EIP_ID}" \
+  --tag-specifications "ResourceType=natgateway,Tags=[{Key=Name,Value=${PROJECT_TAG}-nat},{Key=Project,Value=${PROJECT_TAG}}]" \
+  --query "NatGateway.NatGatewayId" --output text)
+aws ec2 wait nat-gateway-available --region "${AWS_REGION}" --nat-gateway-ids "${NAT_ID}"
+RT_PRIV=$(aws ec2 create-route-table --region "${AWS_REGION}" --vpc-id "${VPC_ID}" \
+  --tag-specifications "ResourceType=route-table,Tags=[{Key=Name,Value=${PROJECT_TAG}-rt-priv},{Key=Project,Value=${PROJECT_TAG}}]" \
+  --query "RouteTable.RouteTableId" --output text)
+aws ec2 create-route --region "${AWS_REGION}" --route-table-id "${RT_PRIV}" --destination-cidr-block 0.0.0.0/0 --nat-gateway-id "${NAT_ID}" > /dev/null
+aws ec2 associate-route-table --region "${AWS_REGION}" --subnet-id "${SUBNET_APP}" --route-table-id "${RT_PRIV}" > /dev/null
 
 # 4. Security Groups (ALB, App y Generador k6)
 SG_ALB=$(aws ec2 create-security-group --region "${AWS_REGION}" --group-name "${PROJECT_TAG}-sg-alb" \
@@ -130,7 +150,7 @@ TG_ARN=$(aws elbv2 create-target-group --region "${AWS_REGION}" --name "${PROJEC
   --query "TargetGroups[0].TargetGroupArn" --output text)
 
 ALB_INFO=$(aws elbv2 create-load-balancer --region "${AWS_REGION}" --name "${PROJECT_TAG}-alb" \
-  --subnets "${SUBNET_APP}" "${SUBNET_GEN}" --security-groups "${SG_ALB}" \
+  --subnets "${SUBNET_PUB}" "${SUBNET_GEN}" --security-groups "${SG_ALB}" \
   --scheme internet-facing --type application \
   --tags "Key=Project,Value=${PROJECT_TAG}" \
   --query "LoadBalancers[0].[LoadBalancerArn,DNSName]" --output text)
@@ -142,6 +162,11 @@ aws elbv2 create-listener --region "${AWS_REGION}" --load-balancer-arn "${ALB_AR
 
 # 6. Launch Template y Auto Scaling Group (mín. 2, máx. 3 en 1 sola zona: SUBNET_APP)
 # (base64 sin -w: en macOS esa opción no funciona con un fichero)
+# Los tipos T van en modo «unlimited» (INC-10). Otros tipos no admiten este parámetro.
+CREDITOS=""
+case "${INSTANCE_TYPE}" in
+  t*) CREDITOS='"CreditSpecification": {"CpuCredits": "unlimited"},' ;;
+esac
 USER_DATA_B64=$(base64 < "${SCRIPT_DIR}/user-data-app.sh" | tr -d '\n')
 aws ec2 create-launch-template --region "${AWS_REGION}" --launch-template-name "${PROJECT_TAG}-lt" \
   --tag-specifications "ResourceType=launch-template,Tags=[{Key=Project,Value=${PROJECT_TAG}}]" \
@@ -150,6 +175,7 @@ aws ec2 create-launch-template --region "${AWS_REGION}" --launch-template-name "
     \"InstanceType\": \"${INSTANCE_TYPE}\",
     \"KeyName\": \"${KEY_NAME}\",
     \"SecurityGroupIds\": [\"${SG_APP}\"],
+    ${CREDITOS}
     \"UserData\": \"${USER_DATA_B64}\",
     \"Monitoring\": {\"Enabled\": true},
     \"TagSpecifications\": [{

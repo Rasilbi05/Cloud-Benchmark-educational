@@ -77,6 +77,22 @@ if [[ -n "${TG_ARN}" && "${TG_ARN}" != "None" ]]; then
 fi
 
 # 5. Eliminar red (Security Groups, Subredes, Route Table, IGW y VPC)
+# NAT Gateway y su IP elástica (las dos se cobran por hora)
+NAT_IDS=$(aws ec2 describe-nat-gateways --region "${AWS_REGION}" \
+  --filter "Name=tag:Project,Values=${PROJECT_TAG}" "Name=state,Values=pending,available,failed,deleting" \
+  --query "NatGateways[].NatGatewayId" --output text)
+if [[ -n "${NAT_IDS}" ]]; then
+  echo "Eliminando NAT Gateway..."
+  for NAT in ${NAT_IDS}; do
+    reintentar aws ec2 delete-nat-gateway --region "${AWS_REGION}" --nat-gateway-id "${NAT}"
+  done
+  aws ec2 wait nat-gateway-deleted --region "${AWS_REGION}" --nat-gateway-ids ${NAT_IDS}
+fi
+for EIP in $(aws ec2 describe-addresses --region "${AWS_REGION}" \
+  --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Addresses[].AllocationId" --output text); do
+  reintentar aws ec2 release-address --region "${AWS_REGION}" --allocation-id "${EIP}"
+done
+
 # Puede haber varias VPC si algún despliegue anterior se quedó a medias
 VPC_IDS=$(aws ec2 describe-vpcs --region "${AWS_REGION}" \
   --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Vpcs[].VpcId" --output text)
@@ -122,9 +138,14 @@ $(aws elbv2 describe-load-balancers --region "${AWS_REGION}" \
 $(aws autoscaling describe-auto-scaling-groups --region "${AWS_REGION}" \
   --auto-scaling-group-names "${PROJECT_TAG}-asg" --query "AutoScalingGroups[].AutoScalingGroupName" --output text)
 $(aws ec2 describe-vpcs --region "${AWS_REGION}" \
-  --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Vpcs[].VpcId" --output text)"
+  --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Vpcs[].VpcId" --output text)
+$(aws ec2 describe-nat-gateways --region "${AWS_REGION}" \
+  --filter "Name=tag:Project,Values=${PROJECT_TAG}" "Name=state,Values=pending,available,failed,deleting" \
+  --query "NatGateways[].NatGatewayId" --output text)
+$(aws ec2 describe-addresses --region "${AWS_REGION}" \
+  --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Addresses[].PublicIp" --output text)"
 if [[ -z "${QUEDAN//[[:space:]]/}" ]]; then
-  echo "Todo borrado: no quedan instancias, balanceador, grupo autoescalado ni red."
+  echo "Todo borrado: no quedan instancias, balanceador, grupo autoescalado, NAT Gateway, IP ni red."
 else
   echo "AVISO: todavía quedan recursos (si es el grupo autoescalado, espera un minuto y repite):" >&2
   echo "${QUEDAN}" >&2
