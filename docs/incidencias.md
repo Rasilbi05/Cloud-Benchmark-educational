@@ -102,8 +102,20 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
 
 ---
 
+## INC-09 · El plan gratuito de AWS no permite `t3.medium`
+
+- **Fecha:** 10 dic 2026 · **Responsables:** Jose Carlos y Hugo
+- **Síntoma:** el script de AWS crea la red y el balanceador, pero ninguna VM: `The specified instance type is not eligible for Free Tier`.
+- **Comprobado:** no es cuota (16 vCPU) ni permisos. La cuenta está en el plan gratuito (`aws freetier get-account-plan-state`), que en `eu-north-1` solo admite `t3.micro`, `t3.small`, `t4g.micro`, `t4g.small`, `c7i-flex.large` y `m7i-flex.large`.
+- **Falso positivo:** `run-instances --dry-run` responde que sí se podría crear, porque no comprueba el plan. Por eso en INC-04 se dio `t3.medium` por válido.
+- **Solución:** pendiente de decidir por el grupo. Mientras tanto, `crear_entorno.sh` comprueba el plan antes de crear nada.
+- **Otros fallos corregidos en los scripts de AWS:** `base64 -w 0 fichero` no funciona en macOS y cortaba el despliegue a medias; el script de destrucción ocultaba los errores al borrar grupos de seguridad y solo borraba una VPC.
+
+---
+
 ## Pendiente
 
+- [ ] Decidir el tamaño de VM o el plan de la cuenta de AWS (INC-09).
 - [ ] Presupuesto y alertas de gasto en las dos suscripciones de Azure y en la cuenta de AWS. (Suscripción de Hugo: hecho, presupuesto «ACPD» en la cuenta de facturación.)
 - [ ] Proveedores de Azure registrados (`Microsoft.Compute`, `Microsoft.Network`, `Microsoft.Insights`) en las dos suscripciones.
 - [ ] Roles de servicio de AWS creados (`elasticloadbalancing` y `autoscaling`).

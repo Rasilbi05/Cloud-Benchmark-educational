@@ -1,5 +1,24 @@
 #!/bin/bash
+# Borra todos los recursos con etiqueta Project=acpd-bench. Se puede repetir.
+# Uso: ./destruir_entorno.sh [--si]     (--si omite la confirmación)
 set -euo pipefail
+
+# Reintenta un borrado hasta 18 veces (3 min): tras borrar el ALB, AWS tarda en soltar
+# sus interfaces de red y mientras tanto responde DependencyViolation.
+reintentar() {
+  local i salida=""
+  for i in $(seq 1 18); do
+    if salida=$("$@" 2>&1); then return 0; fi
+    case "${salida}" in
+      *NotFound*|*NotAttached*) return 0 ;;
+      *DependencyViolation*) sleep 10 ;;
+      *) break ;;
+    esac
+  done
+  echo "ERROR: no se pudo ejecutar: $*" >&2
+  echo "${salida}" >&2
+  return 1
+}
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -f "${SCRIPT_DIR}/config.env" ]]; then
@@ -7,6 +26,11 @@ if [[ -f "${SCRIPT_DIR}/config.env" ]]; then
 else
   AWS_REGION="eu-north-1"
   PROJECT_TAG="acpd-bench"
+fi
+
+if [[ "${1:-}" != "--si" ]]; then
+  read -r -p "Se va a BORRAR todo lo de ${PROJECT_TAG} en ${AWS_REGION}. Escribe 'borrar' para continuar: " RESP
+  [[ "${RESP}" == "borrar" ]] || { echo "Cancelado." >&2; exit 1; }
 fi
 
 echo "=== Destruyendo recursos ${PROJECT_TAG} en ${AWS_REGION} ==="
@@ -42,7 +66,7 @@ ALB_ARN=$(aws elbv2 describe-load-balancers --region "${AWS_REGION}" \
 if [[ -n "${ALB_ARN}" && "${ALB_ARN}" != "None" ]]; then
   echo "Eliminando ALB..."
   aws elbv2 delete-load-balancer --region "${AWS_REGION}" --load-balancer-arn "${ALB_ARN}"
-  sleep 15
+  aws elbv2 wait load-balancers-deleted --region "${AWS_REGION}" --load-balancer-arns "${ALB_ARN}"
 fi
 
 TG_ARN=$(aws elbv2 describe-target-groups --region "${AWS_REGION}" \
@@ -53,41 +77,56 @@ if [[ -n "${TG_ARN}" && "${TG_ARN}" != "None" ]]; then
 fi
 
 # 5. Eliminar red (Security Groups, Subredes, Route Table, IGW y VPC)
-VPC_ID=$(aws ec2 describe-vpcs --region "${AWS_REGION}" \
-  --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Vpcs[0].VpcId" --output text 2>/dev/null || true)
+# Puede haber varias VPC si algún despliegue anterior se quedó a medias
+VPC_IDS=$(aws ec2 describe-vpcs --region "${AWS_REGION}" \
+  --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Vpcs[].VpcId" --output text)
 
-if [[ -n "${VPC_ID}" && "${VPC_ID}" != "None" ]]; then
-  sleep 20
+for VPC_ID in ${VPC_IDS}; do
   echo "Limpiando red en VPC ${VPC_ID}..."
-  for SG in $(aws ec2 describe-security-groups --region "${AWS_REGION}" \
-    --filters "Name=vpc-id,Values=${VPC_ID}" "Name=tag:Project,Values=${PROJECT_TAG}" \
-    --query "SecurityGroups[].GroupId" --output text); do
-    aws ec2 delete-security-group --region "${AWS_REGION}" --group-id "${SG}" 2>/dev/null || true
+  # sg-app referencia a sg-alb: hay que borrar antes el que referencia
+  for NOMBRE in app gen alb; do
+    for SG in $(aws ec2 describe-security-groups --region "${AWS_REGION}" \
+      --filters "Name=vpc-id,Values=${VPC_ID}" "Name=group-name,Values=${PROJECT_TAG}-sg-${NOMBRE}" \
+      --query "SecurityGroups[].GroupId" --output text); do
+      reintentar aws ec2 delete-security-group --region "${AWS_REGION}" --group-id "${SG}"
+    done
   done
 
   for SUBNET in $(aws ec2 describe-subnets --region "${AWS_REGION}" \
     --filters "Name=vpc-id,Values=${VPC_ID}" --query "Subnets[].SubnetId" --output text); do
-    aws ec2 delete-subnet --region "${AWS_REGION}" --subnet-id "${SUBNET}"
+    reintentar aws ec2 delete-subnet --region "${AWS_REGION}" --subnet-id "${SUBNET}"
   done
 
   for RT in $(aws ec2 describe-route-tables --region "${AWS_REGION}" \
     --filters "Name=vpc-id,Values=${VPC_ID}" "Name=tag:Project,Values=${PROJECT_TAG}" \
     --query "RouteTables[].RouteTableId" --output text); do
-    aws ec2 delete-route-table --region "${AWS_REGION}" --route-table-id "${RT}"
+    reintentar aws ec2 delete-route-table --region "${AWS_REGION}" --route-table-id "${RT}"
   done
 
-  IGW_ID=$(aws ec2 describe-internet-gateways --region "${AWS_REGION}" \
-    --filters "Name=attachment.vpc-id,Values=${VPC_ID}" --query "InternetGateways[0].InternetGatewayId" --output text 2>/dev/null || true)
-  if [[ -n "${IGW_ID}" && "${IGW_ID}" != "None" ]]; then
-    aws ec2 detach-internet-gateway --region "${AWS_REGION}" --internet-gateway-id "${IGW_ID}" --vpc-id "${VPC_ID}"
-    aws ec2 delete-internet-gateway --region "${AWS_REGION}" --internet-gateway-id "${IGW_ID}"
-  fi
+  for IGW_ID in $(aws ec2 describe-internet-gateways --region "${AWS_REGION}" \
+    --filters "Name=attachment.vpc-id,Values=${VPC_ID}" \
+    --query "InternetGateways[].InternetGatewayId" --output text); do
+    reintentar aws ec2 detach-internet-gateway --region "${AWS_REGION}" --internet-gateway-id "${IGW_ID}" --vpc-id "${VPC_ID}"
+    reintentar aws ec2 delete-internet-gateway --region "${AWS_REGION}" --internet-gateway-id "${IGW_ID}"
+  done
 
-  aws ec2 delete-vpc --region "${AWS_REGION}" --vpc-id "${VPC_ID}"
-fi
+  reintentar aws ec2 delete-vpc --region "${AWS_REGION}" --vpc-id "${VPC_ID}"
+done
 
 echo "=== Verificación final ==="
-aws ec2 describe-instances --region "${AWS_REGION}" \
+QUEDAN="$(aws ec2 describe-instances --region "${AWS_REGION}" \
   --filters "Name=tag:Project,Values=${PROJECT_TAG}" "Name=instance-state-name,Values=pending,running,stopping,stopped" \
-  --query "Reservations[].Instances[].InstanceId" --output text
-echo "Si la línea anterior está vacía, no quedan instancias activas."
+  --query "Reservations[].Instances[].InstanceId" --output text)
+$(aws elbv2 describe-load-balancers --region "${AWS_REGION}" \
+  --query "LoadBalancers[?LoadBalancerName=='${PROJECT_TAG}-alb'].LoadBalancerName" --output text)
+$(aws autoscaling describe-auto-scaling-groups --region "${AWS_REGION}" \
+  --auto-scaling-group-names "${PROJECT_TAG}-asg" --query "AutoScalingGroups[].AutoScalingGroupName" --output text)
+$(aws ec2 describe-vpcs --region "${AWS_REGION}" \
+  --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Vpcs[].VpcId" --output text)"
+if [[ -z "${QUEDAN//[[:space:]]/}" ]]; then
+  echo "Todo borrado: no quedan instancias, balanceador, grupo autoescalado ni red."
+else
+  echo "AVISO: todavía quedan recursos (si es el grupo autoescalado, espera un minuto y repite):" >&2
+  echo "${QUEDAN}" >&2
+  exit 1
+fi
