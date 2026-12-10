@@ -57,6 +57,7 @@ VPC_ID=$(aws ec2 describe-vpcs --region "${AWS_REGION}" \
   --filters "Name=tag:Project,Values=${PROJECT_TAG}" --query "Vpcs[0].VpcId" --output text 2>/dev/null || true)
 
 if [[ -n "${VPC_ID}" && "${VPC_ID}" != "None" ]]; then
+  sleep 20
   echo "Limpiando red en VPC ${VPC_ID}..."
   for SG in $(aws ec2 describe-security-groups --region "${AWS_REGION}" \
     --filters "Name=vpc-id,Values=${VPC_ID}" "Name=tag:Project,Values=${PROJECT_TAG}" \
