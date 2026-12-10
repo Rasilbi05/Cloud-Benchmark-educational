@@ -20,6 +20,14 @@ if ! hay_presupuesto "$SUB" && [[ "${ACPD_SIN_PRESUPUESTO:-0}" != "1" ]]; then
   error "La suscripción del generador no tiene presupuesto. Créalo antes (o exporta ACPD_SIN_PRESUPUESTO=1 si ya existe y no se detecta)."
 fi
 
+# Cuota: el generador necesita 2 vCPU (si la VM ya existe, las suyas ya están contadas).
+if ! existe az_s vm show "${G[@]}" -n "$GEN_VM"; then
+  usado=$(az_s vm list-usage -l "$UBICACION" --query "[?name.value=='cores'].currentValue | [0]" -o tsv)
+  limite=$(az_s vm list-usage -l "$UBICACION" --query "[?name.value=='cores'].limit | [0]" -o tsv)
+  info "Cuota de vCPU en $UBICACION: $usado usadas de $limite (el generador necesita 2)"
+  (( limite - usado >= 2 )) || error "No queda cuota para el generador."
+fi
+
 if [[ -z "$GEN_SSH_ORIGEN" ]]; then
   mi_ip=$(curl -s -m 5 https://api.ipify.org || true)
   [[ -n "$mi_ip" ]] || error "No se pudo averiguar tu IP pública. Define GEN_SSH_ORIGEN."
@@ -58,7 +66,18 @@ existe az_s vm show "${G[@]}" -n "$GEN_VM" || \
     --custom-data "$DIR_AZURE/cloud-init-generador.yaml" --tags "${ETIQUETAS[@]}" -o none
 
 ip=$(az_s network public-ip show "${G[@]}" -n "$GEN_IP" --query ipAddress -o tsv)
+
+# La VM aparece como creada antes de que termine el cloud-init: se espera a que acabe y se
+# comprueba k6 desde dentro, para no descubrir un fallo de instalación en plena prueba.
+info "Esperando a que termine la instalación de k6 (1-3 min)"
+salida=$(az_s vm run-command invoke "${G[@]}" -n "$GEN_VM" --command-id RunShellScript \
+  --scripts 'cloud-init status --wait --long; k6 version' --query "value[0].message" -o tsv)
+if ! grep -q '^k6 v' <<< "$salida"; then
+  echo "$salida" >&2
+  error "k6 no se ha instalado. Míralo por SSH (ssh $VM_USUARIO@$ip) en /var/log/cloud-init-output.log, o bórralo con ./destruir-generador.sh."
+fi
+
 info "Listo"
+grep '^k6 v' <<< "$salida"
 echo "SSH:  ssh $VM_USUARIO@$ip"
-echo "k6 se instala en el arranque (comprueba con: k6 version)."
 echo "Destruir: ./destruir-generador.sh"

@@ -122,6 +122,14 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
 
 ---
 
+## INC-11 · El cloud-init del generador no instalaba k6
+
+- **Fecha:** 10 dic 2026 · **Responsable:** Hugo
+- **Síntoma:** al reproducir la instalación en un contenedor de Ubuntu 24.04, `gpg --recv-keys` falla (`failed to create temporary file '/root/.gnupg/...'`, `No dirmngr`) y k6 no se puede instalar. Afectaba a las dos nubes (mismo fichero) y los scripts no lo detectaban.
+- **Solución:** descargar la clave con `curl`, como indica ahora la [guía oficial de k6](https://grafana.com/docs/k6/latest/set-up/install-k6/). Además se fija la versión (k6 2.4.0, igual en las dos nubes), se sube el [límite de ficheros abiertos](https://grafana.com/docs/k6/latest/set-up/fine-tune-os/) y `crear-generador.sh` espera a que k6 responda. Probado en contenedor; falta probarlo en la VM.
+
+---
+
 ## Pendiente
 
 - [ ] Decidir el tamaño de VM o el plan de la cuenta de AWS (INC-09).
