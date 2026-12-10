@@ -48,7 +48,8 @@ Las dos familias son *burstable*: tenlo en cuenta al diseñar pruebas largas (cr
 - **Consecuencias que debes respetar:**
   - El grupo llega como máximo a 3 VMs (3 × 2 vCPU = 6, toda la cuota de Hugo). Por eso el generador de Azure va en otra suscripción, y por paridad el máximo también es 3 en AWS.
   - El grupo va en **una sola zona en las dos nubes**, por paridad, aunque AWS permitiría más.
-  - **Prueba de fallo:** lánzala con el grupo en **2 instancias**, nunca en el máximo, para que quede cuota para la VM de reemplazo. En Azure, una VM parada sin desasignar (*stop* en lugar de *deallocate*) sigue consumiendo cuota.
+  - **Prueba de fallo:** con el grupo en **2 instancias** y con `infra/<nube>/prueba-fallo.sh`, que apaga una VM de golpe y después la vuelve a encender. La VM caída **no se sustituye** en ninguna de las dos nubes (INC-10). En Azure, una VM parada sin desasignar sigue consumiendo cuota.
+  - **Créditos de CPU:** como máximo 30 min seguidos de carga alta. Si los créditos de Azure llegan a 0 durante una prueba, se repite (INC-10).
   - Los números de zona de Azure son propios de cada suscripción: la «zona 1» de Hugo y la «zona 2» de Jose Carlos no tienen por qué ser centros de datos distintos. Dentro de la región la latencia es de pocos milisegundos; anótalo como detalle en la documentación.
   - Las regiones de las dos nubes no están próximas. No afecta a las medidas porque cada generador está en la región de su entorno, pero es una diferencia que se documenta.
 

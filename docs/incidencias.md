@@ -113,6 +113,15 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
 
 ---
 
+## INC-10 · Diferencias entre AWS y Azure en fallo, créditos de CPU y salida a Internet
+
+- **Fecha:** 10 dic 2026 · **Responsable:** Hugo
+- **Prueba de fallo:** el grupo de AWS sustituye las VMs caídas y el de Azure no. Activarlo en Azure exige la extensión Application Health y un [margen mínimo de 10 minutos](https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs) tras cada cambio de estado, y la documentación no dice qué ocurre con una VM parada. **Decisión:** la misma prueba en las dos nubes, sin sustitución: apagar la VM de golpe y volver a encenderla con `prueba-fallo.sh`. En AWS el script suspende la sustitución mientras dura la prueba. Que AWS la sustituye sola se documenta como diferencia de plataforma.
+- **Créditos de CPU:** [`t3` en modo *unlimited*](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html) no se frena al agotarlos, pero `B2als_v2` baja [al 30 %](https://learn.microsoft.com/azure/virtual-machines/b-series-cpu-credit-model/b-series-cpu-credit-model). El modo *standard* de `t3` no lo iguala: una VM nueva empezaría sin créditos y frenada al 20 %, mientras que la de Azure empieza con 60. **Decisión:** *unlimited* en AWS y pruebas que no agoten los créditos de Azure. Con 60 créditos y 36 por hora, una VM nueva aguanta unos 40 min al 100 % (estimado): como máximo 30 min seguidos de carga alta, mirar la métrica *CPU Credits Remaining* antes y después, y repetir la prueba si llega a 0.
+- **Salida a Internet:** las VMs de AWS tenían IP pública y las de Azure usan NAT Gateway. En Azure no se puede hacer al revés: la cuota es de 3 IP públicas y harían falta 4. **Decisión:** NAT Gateway en las dos nubes, con las VMs web sin IP pública.
+
+---
+
 ## Pendiente
 
 - [ ] Decidir el tamaño de VM o el plan de la cuenta de AWS (INC-09).
