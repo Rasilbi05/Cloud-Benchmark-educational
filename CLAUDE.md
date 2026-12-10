@@ -114,7 +114,27 @@ app/nginx/acpd-bench.conf  Proxy a Gunicorn y /health respondido por Nginx
 app/cloud-init.yaml        user-data común a las dos nubes
 app/README.md              Cómo levantarla en local y en una VM
 ```
-- **Pendiente de decidir:** cómo llega el código a la VM. Si el repo es público, `git clone` de un commit o tag fijo desde cloud-init; si es privado, los ficheros dentro de `cloud-init.yaml` con `write_files`.
+
+**Despliegue de la app en la VM (decidido el 10 dic 2026)**
+
+Cadena: repo de GitHub (tag `app-v1`) → `app/cloud-init.yaml` (user-data) → VM arranca → `/opt/acpd-bench` + venv + systemd + Nginx → balanceador → tráfico de k6.
+
+- **Un solo `app/cloud-init.yaml` para las dos nubes**, idempotente. Crea el usuario `acpd-bench`, clona el repo en `/opt/acpd-bench`, crea `/opt/acpd-bench/venv` con las versiones exactas de `requirements.txt`, instala `acpd-bench.service` (Gunicorn, 2 workers síncronos, `127.0.0.1:8000`, `N_MAX` definido en la unidad, reinicio automático) y la configuración de Nginx.
+- **Se clona un tag, nunca una rama:** `git clone --depth 1 --branch "$APP_REF"`, con `APP_REF=app-v1` como variable al principio del cloud-init. Con autoescalado, las VMs nuevas se crean durante la prueba; con una rama podrían traer un commit distinto al de las demás y mezclar dos versiones de la app en una misma medida. Se descarta el SHA porque `--branch` no lo acepta y es ilegible en la guía.
+- **Reglas del tag:**
+  - Se crea **una sola vez**, después de mergear la app en `main` y apuntando a ese commit de `main`.
+  - **No se mueve nunca** (nada de `git tag -f`) y su SHA se anota en la documentación.
+  - Cualquier cambio en la app exige un tag nuevo (`app-v2`…) y actualizar `APP_REF` en las dos nubes a la vez.
+- **El repo debe ser público** (o el tag accesible sin credenciales). Nunca se mete un token de GitHub en el user-data.
+- **Orden de arranque obligatorio.** Como `/health` lo responde Nginx, la VM pasa a sana en cuanto se activa su configuración, aunque Gunicorn no esté listo. Si se activa antes, el balanceador mandaría tráfico a una VM sin app y saldrían 502 justo durante el autoescalado. Por eso:
+  1. Instalar código, venv y unidad systemd, y arrancar Gunicorn.
+  2. Esperar en bucle, con un tiempo máximo, a que `curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8000/work?n=1'` devuelva `200`.
+  3. **Solo entonces** activar `acpd-bench.conf` en Nginx y recargarlo. Hasta ese momento `/health` da 404 (Nginx por defecto) y el balanceador no envía tráfico.
+  4. Si Gunicorn no responde dentro del tiempo máximo, no activar Nginx: la VM queda no sana y se ve en el *health check*.
+- **Limitaciones a documentar:**
+  - Clonar de GitHub e instalar de PyPI en cada VM nueva suma segundos al tiempo de reacción del autoescalado. Es igual en las dos nubes, así que no rompe la paridad, pero se anota.
+  - Si GitHub o PyPI fallan durante una prueba, la VM nueva no arranca. Si una repetición sale anómala, compruébalo antes de nada (`cloud-init status --long`).
+- `requirements.txt` debe fijar también las dependencias indirectas (por ejemplo `packaging`, que usa Gunicorn). Compruébalo con `pip freeze` en un venv limpio.
 
 **Stub para los scripts de infraestructura** (mientras la app no esté lista): el cloud-init instala solo Nginx con
 
