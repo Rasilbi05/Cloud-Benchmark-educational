@@ -1,0 +1,3 @@
+apagado=2026-12-30T13:39:23Z
+arranque=2026-12-30T13:46:47Z
+descartada=la VM se encendio en el minuto 10 en vez del 6 por un error del script de lanzamiento

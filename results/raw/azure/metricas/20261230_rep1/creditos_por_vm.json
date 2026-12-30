@@ -1,0 +1,1381 @@
+{
+  "cost": 91,
+  "interval": "PT1M",
+  "namespace": "Microsoft.Compute/virtualMachineScaleSets",
+  "resourceregion": "belgiumcentral",
+  "timespan": "2026-12-30T13:28:00Z/2026-12-30T15:00:00Z",
+  "value": [
+    {
+      "displayDescription": "Total number of credits available to burst. Only available on B-series burstable VMs",
+      "errorCode": "Success",
+      "id": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss/providers/Microsoft.Insights/metrics/CPU Credits Remaining",
+      "name": {
+        "localizedValue": "CPU Credits Remaining",
+        "value": "CPU Credits Remaining"
+      },
+      "resourceGroup": "acpd-bench-azure",
+      "timeseries": [
+        {
+          "data": [
+            {
+              "timeStamp": "2026-12-30T13:28:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:29:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:30:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:31:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:32:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:33:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:34:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:35:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:36:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:37:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:38:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:39:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:40:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:41:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:42:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:43:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:44:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:45:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:46:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:47:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:48:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:49:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:50:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:51:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:52:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:53:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:54:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:55:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:56:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:57:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:58:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:59:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:00:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:01:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:02:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:03:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:04:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:05:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:06:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:07:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:08:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:09:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:10:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:11:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:12:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:13:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:14:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:15:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:16:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:17:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:18:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:19:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:20:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:21:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:22:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:23:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:24:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:25:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:26:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:27:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:28:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:29:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:30:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:31:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:32:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:33:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:34:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:35:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:36:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:37:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:38:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:39:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:40:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:41:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:42:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:43:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:44:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:45:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:46:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:47:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:48:00Z"
+            },
+            {
+              "average": 75.82,
+              "timeStamp": "2026-12-30T14:49:00Z"
+            },
+            {
+              "average": 75.04,
+              "timeStamp": "2026-12-30T14:50:00Z"
+            },
+            {
+              "average": 74.26,
+              "timeStamp": "2026-12-30T14:51:00Z"
+            },
+            {
+              "average": 73.51,
+              "timeStamp": "2026-12-30T14:52:00Z"
+            },
+            {
+              "average": 72.72,
+              "timeStamp": "2026-12-30T14:53:00Z"
+            },
+            {
+              "average": 71.96,
+              "timeStamp": "2026-12-30T14:54:00Z"
+            },
+            {
+              "average": 71.23,
+              "timeStamp": "2026-12-30T14:55:00Z"
+            },
+            {
+              "average": 71.17,
+              "timeStamp": "2026-12-30T14:56:00Z"
+            },
+            {
+              "average": 71.62,
+              "timeStamp": "2026-12-30T14:57:00Z"
+            },
+            {
+              "average": 72.07,
+              "timeStamp": "2026-12-30T14:58:00Z"
+            },
+            {
+              "average": 72.59,
+              "timeStamp": "2026-12-30T14:59:00Z"
+            }
+          ],
+          "metadatavalues": [
+            {
+              "name": {
+                "localizedValue": "vmname",
+                "value": "vmname"
+              },
+              "value": "acpd-bench-vmss_3"
+            }
+          ]
+        },
+        {
+          "data": [
+            {
+              "average": 61.78,
+              "timeStamp": "2026-12-30T13:28:00Z"
+            },
+            {
+              "average": 62.38,
+              "timeStamp": "2026-12-30T13:29:00Z"
+            },
+            {
+              "average": 62.98,
+              "timeStamp": "2026-12-30T13:30:00Z"
+            },
+            {
+              "average": 63.48,
+              "timeStamp": "2026-12-30T13:31:00Z"
+            },
+            {
+              "average": 63.97,
+              "timeStamp": "2026-12-30T13:32:00Z"
+            },
+            {
+              "average": 64.46,
+              "timeStamp": "2026-12-30T13:33:00Z"
+            },
+            {
+              "average": 64.95,
+              "timeStamp": "2026-12-30T13:34:00Z"
+            },
+            {
+              "average": 65.44,
+              "timeStamp": "2026-12-30T13:35:00Z"
+            },
+            {
+              "average": 66.02,
+              "timeStamp": "2026-12-30T13:36:00Z"
+            },
+            {
+              "average": 66.46,
+              "timeStamp": "2026-12-30T13:37:00Z"
+            },
+            {
+              "average": 66.9,
+              "timeStamp": "2026-12-30T13:38:00Z"
+            },
+            {
+              "average": 67.33,
+              "timeStamp": "2026-12-30T13:39:00Z"
+            },
+            {
+              "average": 67.72,
+              "timeStamp": "2026-12-30T13:40:00Z"
+            },
+            {
+              "average": 67.99,
+              "timeStamp": "2026-12-30T13:41:00Z"
+            },
+            {
+              "average": 68.26,
+              "timeStamp": "2026-12-30T13:42:00Z"
+            },
+            {
+              "average": 68.53,
+              "timeStamp": "2026-12-30T13:43:00Z"
+            },
+            {
+              "average": 68.8,
+              "timeStamp": "2026-12-30T13:44:00Z"
+            },
+            {
+              "average": 69.07,
+              "timeStamp": "2026-12-30T13:45:00Z"
+            },
+            {
+              "average": 69.34,
+              "timeStamp": "2026-12-30T13:46:00Z"
+            },
+            {
+              "average": 69.64,
+              "timeStamp": "2026-12-30T13:47:00Z"
+            },
+            {
+              "average": 70.08,
+              "timeStamp": "2026-12-30T13:48:00Z"
+            },
+            {
+              "average": 70.67,
+              "timeStamp": "2026-12-30T13:49:00Z"
+            },
+            {
+              "average": 71.15,
+              "timeStamp": "2026-12-30T13:50:00Z"
+            },
+            {
+              "average": 71.59,
+              "timeStamp": "2026-12-30T13:51:00Z"
+            },
+            {
+              "average": 72.03,
+              "timeStamp": "2026-12-30T13:52:00Z"
+            },
+            {
+              "average": 72.45,
+              "timeStamp": "2026-12-30T13:53:00Z"
+            },
+            {
+              "average": 72.72,
+              "timeStamp": "2026-12-30T13:54:00Z"
+            },
+            {
+              "average": 72.99,
+              "timeStamp": "2026-12-30T13:55:00Z"
+            },
+            {
+              "average": 73.33,
+              "timeStamp": "2026-12-30T13:56:00Z"
+            },
+            {
+              "average": 73.77,
+              "timeStamp": "2026-12-30T13:57:00Z"
+            },
+            {
+              "average": 74.21,
+              "timeStamp": "2026-12-30T13:58:00Z"
+            },
+            {
+              "average": 74.65,
+              "timeStamp": "2026-12-30T13:59:00Z"
+            },
+            {
+              "average": 75.09,
+              "timeStamp": "2026-12-30T14:00:00Z"
+            },
+            {
+              "average": 75.53,
+              "timeStamp": "2026-12-30T14:01:00Z"
+            },
+            {
+              "average": 76.09,
+              "timeStamp": "2026-12-30T14:02:00Z"
+            },
+            {
+              "average": 76.57,
+              "timeStamp": "2026-12-30T14:03:00Z"
+            },
+            {
+              "average": 76.94,
+              "timeStamp": "2026-12-30T14:04:00Z"
+            },
+            {
+              "average": 77.21,
+              "timeStamp": "2026-12-30T14:05:00Z"
+            },
+            {
+              "average": 77.38,
+              "timeStamp": "2026-12-30T14:06:00Z"
+            },
+            {
+              "average": 77.45,
+              "timeStamp": "2026-12-30T14:07:00Z"
+            },
+            {
+              "average": 77.42,
+              "timeStamp": "2026-12-30T14:08:00Z"
+            },
+            {
+              "average": 77.29,
+              "timeStamp": "2026-12-30T14:09:00Z"
+            },
+            {
+              "average": 77.06,
+              "timeStamp": "2026-12-30T14:10:00Z"
+            },
+            {
+              "average": 76.69,
+              "timeStamp": "2026-12-30T14:11:00Z"
+            },
+            {
+              "average": 75.84,
+              "timeStamp": "2026-12-30T14:12:00Z"
+            },
+            {
+              "average": 74.51,
+              "timeStamp": "2026-12-30T14:13:00Z"
+            },
+            {
+              "average": 73.12,
+              "timeStamp": "2026-12-30T14:14:00Z"
+            },
+            {
+              "average": 71.73,
+              "timeStamp": "2026-12-30T14:15:00Z"
+            },
+            {
+              "average": 70.34,
+              "timeStamp": "2026-12-30T14:16:00Z"
+            },
+            {
+              "average": 69.02,
+              "timeStamp": "2026-12-30T14:17:00Z"
+            },
+            {
+              "average": 67.89,
+              "timeStamp": "2026-12-30T14:18:00Z"
+            },
+            {
+              "average": 66.77,
+              "timeStamp": "2026-12-30T14:19:00Z"
+            },
+            {
+              "average": 65.57,
+              "timeStamp": "2026-12-30T14:20:00Z"
+            },
+            {
+              "average": 64.36,
+              "timeStamp": "2026-12-30T14:21:00Z"
+            },
+            {
+              "average": 63.13,
+              "timeStamp": "2026-12-30T14:22:00Z"
+            },
+            {
+              "average": 61.95,
+              "timeStamp": "2026-12-30T14:23:00Z"
+            },
+            {
+              "average": 60.74,
+              "timeStamp": "2026-12-30T14:24:00Z"
+            },
+            {
+              "average": 59.53,
+              "timeStamp": "2026-12-30T14:25:00Z"
+            },
+            {
+              "average": 58.38,
+              "timeStamp": "2026-12-30T14:26:00Z"
+            },
+            {
+              "average": 57.22,
+              "timeStamp": "2026-12-30T14:27:00Z"
+            },
+            {
+              "average": 57.45,
+              "timeStamp": "2026-12-30T14:28:00Z"
+            },
+            {
+              "average": 58.05,
+              "timeStamp": "2026-12-30T14:29:00Z"
+            },
+            {
+              "average": 58.65,
+              "timeStamp": "2026-12-30T14:30:00Z"
+            },
+            {
+              "average": 59.24,
+              "timeStamp": "2026-12-30T14:31:00Z"
+            },
+            {
+              "average": 59.84,
+              "timeStamp": "2026-12-30T14:32:00Z"
+            },
+            {
+              "average": 60.44,
+              "timeStamp": "2026-12-30T14:33:00Z"
+            },
+            {
+              "average": 61.04,
+              "timeStamp": "2026-12-30T14:34:00Z"
+            },
+            {
+              "average": 61.64,
+              "timeStamp": "2026-12-30T14:35:00Z"
+            },
+            {
+              "average": 62.24,
+              "timeStamp": "2026-12-30T14:36:00Z"
+            },
+            {
+              "average": 62.84,
+              "timeStamp": "2026-12-30T14:37:00Z"
+            },
+            {
+              "average": 63.33,
+              "timeStamp": "2026-12-30T14:38:00Z"
+            },
+            {
+              "average": 63.72,
+              "timeStamp": "2026-12-30T14:39:00Z"
+            },
+            {
+              "average": 63.34,
+              "timeStamp": "2026-12-30T14:40:00Z"
+            },
+            {
+              "average": 61.95,
+              "timeStamp": "2026-12-30T14:41:00Z"
+            },
+            {
+              "average": 60.56,
+              "timeStamp": "2026-12-30T14:42:00Z"
+            },
+            {
+              "average": 59.17,
+              "timeStamp": "2026-12-30T14:43:00Z"
+            },
+            {
+              "average": 57.78,
+              "timeStamp": "2026-12-30T14:44:00Z"
+            },
+            {
+              "average": 56.51,
+              "timeStamp": "2026-12-30T14:45:00Z"
+            },
+            {
+              "average": 55.29,
+              "timeStamp": "2026-12-30T14:46:00Z"
+            },
+            {
+              "average": 54.12,
+              "timeStamp": "2026-12-30T14:47:00Z"
+            },
+            {
+              "average": 53.22,
+              "timeStamp": "2026-12-30T14:48:00Z"
+            },
+            {
+              "average": 52.58,
+              "timeStamp": "2026-12-30T14:49:00Z"
+            },
+            {
+              "average": 51.95,
+              "timeStamp": "2026-12-30T14:50:00Z"
+            },
+            {
+              "average": 51.2,
+              "timeStamp": "2026-12-30T14:51:00Z"
+            },
+            {
+              "average": 50.52,
+              "timeStamp": "2026-12-30T14:52:00Z"
+            },
+            {
+              "average": 49.83,
+              "timeStamp": "2026-12-30T14:53:00Z"
+            },
+            {
+              "average": 49.05,
+              "timeStamp": "2026-12-30T14:54:00Z"
+            },
+            {
+              "average": 48.67,
+              "timeStamp": "2026-12-30T14:55:00Z"
+            },
+            {
+              "average": 49.12,
+              "timeStamp": "2026-12-30T14:56:00Z"
+            },
+            {
+              "average": 49.58,
+              "timeStamp": "2026-12-30T14:57:00Z"
+            },
+            {
+              "average": 50.06,
+              "timeStamp": "2026-12-30T14:58:00Z"
+            },
+            {
+              "average": 50.66,
+              "timeStamp": "2026-12-30T14:59:00Z"
+            }
+          ],
+          "metadatavalues": [
+            {
+              "name": {
+                "localizedValue": "vmname",
+                "value": "vmname"
+              },
+              "value": "acpd-bench-vmss_1"
+            }
+          ]
+        },
+        {
+          "data": [
+            {
+              "average": 61.7,
+              "timeStamp": "2026-12-30T13:28:00Z"
+            },
+            {
+              "average": 62.3,
+              "timeStamp": "2026-12-30T13:29:00Z"
+            },
+            {
+              "average": 62.9,
+              "timeStamp": "2026-12-30T13:30:00Z"
+            },
+            {
+              "average": 63.44,
+              "timeStamp": "2026-12-30T13:31:00Z"
+            },
+            {
+              "average": 63.92,
+              "timeStamp": "2026-12-30T13:32:00Z"
+            },
+            {
+              "average": 64.4,
+              "timeStamp": "2026-12-30T13:33:00Z"
+            },
+            {
+              "average": 64.89,
+              "timeStamp": "2026-12-30T13:34:00Z"
+            },
+            {
+              "average": 65.37,
+              "timeStamp": "2026-12-30T13:35:00Z"
+            },
+            {
+              "average": 65.9,
+              "timeStamp": "2026-12-30T13:36:00Z"
+            },
+            {
+              "average": 66.41,
+              "timeStamp": "2026-12-30T13:37:00Z"
+            },
+            {
+              "average": 66.84,
+              "timeStamp": "2026-12-30T13:38:00Z"
+            },
+            {
+              "average": 67.27,
+              "timeStamp": "2026-12-30T13:39:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:40:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:41:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:42:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:43:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:44:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:45:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:46:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:47:00Z"
+            },
+            {
+              "average": 68.11,
+              "timeStamp": "2026-12-30T13:48:00Z"
+            },
+            {
+              "average": 68.63,
+              "timeStamp": "2026-12-30T13:49:00Z"
+            },
+            {
+              "average": 69.17,
+              "timeStamp": "2026-12-30T13:50:00Z"
+            },
+            {
+              "average": 69.6,
+              "timeStamp": "2026-12-30T13:51:00Z"
+            },
+            {
+              "average": 70.03,
+              "timeStamp": "2026-12-30T13:52:00Z"
+            },
+            {
+              "average": 70.03,
+              "timeStamp": "2026-12-30T13:53:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:54:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:55:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:56:00Z"
+            },
+            {
+              "average": 71.06,
+              "timeStamp": "2026-12-30T13:57:00Z"
+            },
+            {
+              "average": 71.49,
+              "timeStamp": "2026-12-30T13:58:00Z"
+            },
+            {
+              "average": 71.92,
+              "timeStamp": "2026-12-30T13:59:00Z"
+            },
+            {
+              "average": 72.35,
+              "timeStamp": "2026-12-30T14:00:00Z"
+            },
+            {
+              "average": 72.78,
+              "timeStamp": "2026-12-30T14:01:00Z"
+            },
+            {
+              "average": 73.26,
+              "timeStamp": "2026-12-30T14:02:00Z"
+            },
+            {
+              "average": 73.81,
+              "timeStamp": "2026-12-30T14:03:00Z"
+            },
+            {
+              "average": 74.21,
+              "timeStamp": "2026-12-30T14:04:00Z"
+            },
+            {
+              "average": 74.51,
+              "timeStamp": "2026-12-30T14:05:00Z"
+            },
+            {
+              "average": 74.7,
+              "timeStamp": "2026-12-30T14:06:00Z"
+            },
+            {
+              "average": 74.79,
+              "timeStamp": "2026-12-30T14:07:00Z"
+            },
+            {
+              "average": 74.77,
+              "timeStamp": "2026-12-30T14:08:00Z"
+            },
+            {
+              "average": 74.65,
+              "timeStamp": "2026-12-30T14:09:00Z"
+            },
+            {
+              "average": 74.42,
+              "timeStamp": "2026-12-30T14:10:00Z"
+            },
+            {
+              "average": 74.08,
+              "timeStamp": "2026-12-30T14:11:00Z"
+            },
+            {
+              "average": 73.46,
+              "timeStamp": "2026-12-30T14:12:00Z"
+            },
+            {
+              "average": 72.1,
+              "timeStamp": "2026-12-30T14:13:00Z"
+            },
+            {
+              "average": 70.71,
+              "timeStamp": "2026-12-30T14:14:00Z"
+            },
+            {
+              "average": 69.32,
+              "timeStamp": "2026-12-30T14:15:00Z"
+            },
+            {
+              "average": 67.93,
+              "timeStamp": "2026-12-30T14:16:00Z"
+            },
+            {
+              "average": 66.54,
+              "timeStamp": "2026-12-30T14:17:00Z"
+            },
+            {
+              "average": 65.15,
+              "timeStamp": "2026-12-30T14:18:00Z"
+            },
+            {
+              "average": 63.76,
+              "timeStamp": "2026-12-30T14:19:00Z"
+            },
+            {
+              "average": 62.37,
+              "timeStamp": "2026-12-30T14:20:00Z"
+            },
+            {
+              "average": 60.98,
+              "timeStamp": "2026-12-30T14:21:00Z"
+            },
+            {
+              "average": 59.59,
+              "timeStamp": "2026-12-30T14:22:00Z"
+            },
+            {
+              "average": 58.2,
+              "timeStamp": "2026-12-30T14:23:00Z"
+            },
+            {
+              "average": 56.81,
+              "timeStamp": "2026-12-30T14:24:00Z"
+            },
+            {
+              "average": 55.42,
+              "timeStamp": "2026-12-30T14:25:00Z"
+            },
+            {
+              "average": 54.03,
+              "timeStamp": "2026-12-30T14:26:00Z"
+            },
+            {
+              "average": 52.64,
+              "timeStamp": "2026-12-30T14:27:00Z"
+            },
+            {
+              "average": 51.5,
+              "timeStamp": "2026-12-30T14:28:00Z"
+            },
+            {
+              "average": 52.1,
+              "timeStamp": "2026-12-30T14:29:00Z"
+            },
+            {
+              "average": 52.7,
+              "timeStamp": "2026-12-30T14:30:00Z"
+            },
+            {
+              "average": 53.3,
+              "timeStamp": "2026-12-30T14:31:00Z"
+            },
+            {
+              "average": 53.9,
+              "timeStamp": "2026-12-30T14:32:00Z"
+            },
+            {
+              "average": 54.5,
+              "timeStamp": "2026-12-30T14:33:00Z"
+            },
+            {
+              "average": 55.1,
+              "timeStamp": "2026-12-30T14:34:00Z"
+            },
+            {
+              "average": 55.7,
+              "timeStamp": "2026-12-30T14:35:00Z"
+            },
+            {
+              "average": 56.3,
+              "timeStamp": "2026-12-30T14:36:00Z"
+            },
+            {
+              "average": 56.9,
+              "timeStamp": "2026-12-30T14:37:00Z"
+            },
+            {
+              "average": 57.47,
+              "timeStamp": "2026-12-30T14:38:00Z"
+            },
+            {
+              "average": 57.85,
+              "timeStamp": "2026-12-30T14:39:00Z"
+            },
+            {
+              "average": 58.18,
+              "timeStamp": "2026-12-30T14:40:00Z"
+            },
+            {
+              "average": 56.79,
+              "timeStamp": "2026-12-30T14:41:00Z"
+            },
+            {
+              "average": 55.4,
+              "timeStamp": "2026-12-30T14:42:00Z"
+            },
+            {
+              "average": 54.01,
+              "timeStamp": "2026-12-30T14:43:00Z"
+            },
+            {
+              "average": 52.62,
+              "timeStamp": "2026-12-30T14:44:00Z"
+            },
+            {
+              "average": 51.23,
+              "timeStamp": "2026-12-30T14:45:00Z"
+            },
+            {
+              "average": 49.84,
+              "timeStamp": "2026-12-30T14:46:00Z"
+            },
+            {
+              "average": 48.45,
+              "timeStamp": "2026-12-30T14:47:00Z"
+            },
+            {
+              "average": 47.06,
+              "timeStamp": "2026-12-30T14:48:00Z"
+            },
+            {
+              "average": 45.67,
+              "timeStamp": "2026-12-30T14:49:00Z"
+            },
+            {
+              "average": 44.28,
+              "timeStamp": "2026-12-30T14:50:00Z"
+            },
+            {
+              "average": 43.55,
+              "timeStamp": "2026-12-30T14:51:00Z"
+            },
+            {
+              "average": 42.86,
+              "timeStamp": "2026-12-30T14:52:00Z"
+            },
+            {
+              "average": 42.21,
+              "timeStamp": "2026-12-30T14:53:00Z"
+            },
+            {
+              "average": 41.54,
+              "timeStamp": "2026-12-30T14:54:00Z"
+            },
+            {
+              "average": 40.85,
+              "timeStamp": "2026-12-30T14:55:00Z"
+            },
+            {
+              "average": 41.15,
+              "timeStamp": "2026-12-30T14:56:00Z"
+            },
+            {
+              "average": 41.6,
+              "timeStamp": "2026-12-30T14:57:00Z"
+            },
+            {
+              "average": 42.05,
+              "timeStamp": "2026-12-30T14:58:00Z"
+            },
+            {
+              "average": 42.62,
+              "timeStamp": "2026-12-30T14:59:00Z"
+            }
+          ],
+          "metadatavalues": [
+            {
+              "name": {
+                "localizedValue": "vmname",
+                "value": "vmname"
+              },
+              "value": "acpd-bench-vmss_0"
+            }
+          ]
+        },
+        {
+          "data": [
+            {
+              "timeStamp": "2026-12-30T13:28:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:29:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:30:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:31:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:32:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:33:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:34:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:35:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:36:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:37:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:38:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:39:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:40:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:41:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:42:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:43:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:44:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:45:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:46:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:47:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:48:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:49:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:50:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:51:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:52:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:53:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:54:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:55:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:56:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:57:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:58:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T13:59:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:00:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:01:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:02:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:03:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:04:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:05:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:06:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:07:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:08:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:09:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:10:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:11:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:12:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:13:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:14:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:15:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:16:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:17:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:18:00Z"
+            },
+            {
+              "average": 59.19,
+              "timeStamp": "2026-12-30T14:19:00Z"
+            },
+            {
+              "average": 57.91,
+              "timeStamp": "2026-12-30T14:20:00Z"
+            },
+            {
+              "average": 56.61,
+              "timeStamp": "2026-12-30T14:21:00Z"
+            },
+            {
+              "average": 55.29,
+              "timeStamp": "2026-12-30T14:22:00Z"
+            },
+            {
+              "average": 53.94,
+              "timeStamp": "2026-12-30T14:23:00Z"
+            },
+            {
+              "average": 52.62,
+              "timeStamp": "2026-12-30T14:24:00Z"
+            },
+            {
+              "average": 51.32,
+              "timeStamp": "2026-12-30T14:25:00Z"
+            },
+            {
+              "average": 50.03,
+              "timeStamp": "2026-12-30T14:26:00Z"
+            },
+            {
+              "average": 48.72,
+              "timeStamp": "2026-12-30T14:27:00Z"
+            },
+            {
+              "average": 49.24,
+              "timeStamp": "2026-12-30T14:28:00Z"
+            },
+            {
+              "average": 49.84,
+              "timeStamp": "2026-12-30T14:29:00Z"
+            },
+            {
+              "average": 50.44,
+              "timeStamp": "2026-12-30T14:30:00Z"
+            },
+            {
+              "average": 51.04,
+              "timeStamp": "2026-12-30T14:31:00Z"
+            },
+            {
+              "average": 51.64,
+              "timeStamp": "2026-12-30T14:32:00Z"
+            },
+            {
+              "average": 52.24,
+              "timeStamp": "2026-12-30T14:33:00Z"
+            },
+            {
+              "average": 52.84,
+              "timeStamp": "2026-12-30T14:34:00Z"
+            },
+            {
+              "average": 53.44,
+              "timeStamp": "2026-12-30T14:35:00Z"
+            },
+            {
+              "average": 54.04,
+              "timeStamp": "2026-12-30T14:36:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:37:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:38:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:39:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:40:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:41:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:42:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:43:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:44:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:45:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:46:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:47:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:48:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:49:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:50:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:51:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:52:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:53:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:54:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:55:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:56:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:57:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:58:00Z"
+            },
+            {
+              "timeStamp": "2026-12-30T14:59:00Z"
+            }
+          ],
+          "metadatavalues": [
+            {
+              "name": {
+                "localizedValue": "vmname",
+                "value": "vmname"
+              },
+              "value": "acpd-bench-vmss_2"
+            }
+          ]
+        }
+      ],
+      "type": "Microsoft.Insights/metrics",
+      "unit": "Count"
+    }
+  ]
+}
