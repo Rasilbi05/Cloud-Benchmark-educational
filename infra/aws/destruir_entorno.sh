@@ -129,6 +129,18 @@ for VPC_ID in ${VPC_IDS}; do
   reintentar aws ec2 delete-vpc --region "${AWS_REGION}" --vpc-id "${VPC_ID}"
 done
 
+# --force-delete devuelve el control antes de que el grupo desaparezca: AWS lo mantiene en
+# "Delete in progress" unos minutos. Se espera aquí, al final, para aprovechar el tiempo
+# que ya ha pasado borrando el ALB, el NAT Gateway y la red (INC-14).
+echo "Esperando a que AWS termine de borrar el Auto Scaling Group (máximo 10 min)..."
+for _ in $(seq 1 40); do
+  ESTADO_ASG=$(aws autoscaling describe-auto-scaling-groups --region "${AWS_REGION}" \
+    --auto-scaling-group-names "${PROJECT_TAG}-asg" \
+    --query "AutoScalingGroups[].AutoScalingGroupName" --output text 2>/dev/null || echo "sin respuesta")
+  [[ -n "${ESTADO_ASG}" && "${ESTADO_ASG}" != "None" ]] || break
+  sleep 15
+done
+
 echo "=== Verificación final ==="
 QUEDAN="$(aws ec2 describe-instances --region "${AWS_REGION}" \
   --filters "Name=tag:Project,Values=${PROJECT_TAG}" "Name=instance-state-name,Values=pending,running,stopping,stopped" \
@@ -147,7 +159,7 @@ $(aws ec2 describe-addresses --region "${AWS_REGION}" \
 if [[ -z "${QUEDAN//[[:space:]]/}" ]]; then
   echo "Todo borrado: no quedan instancias, balanceador, grupo autoescalado, NAT Gateway, IP ni red."
 else
-  echo "AVISO: todavía quedan recursos (si es el grupo autoescalado, espera un minuto y repite):" >&2
+  echo "AVISO: todavía quedan recursos. Repite ./destruir_entorno.sh y, si siguen, míralos en la consola:" >&2
   echo "${QUEDAN}" >&2
   exit 1
 fi
