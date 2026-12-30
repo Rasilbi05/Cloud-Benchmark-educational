@@ -121,9 +121,9 @@ paso_appgw() {
       --interval "$SONDA_INTERVALO" --timeout "$SONDA_TIMEOUT" --threshold "$SONDA_UMBRAL_FALLOS" \
       --match-status-codes 200 --match-body ok -o none
 
-  # Asociar la sonda a la configuración HTTP del backend (idempotente).
+  # Asociar la sonda y fijar el timeout de petición en el backend (idempotente).
   az_s network application-gateway http-settings update "${G[@]}" --gateway-name "$APPGW" \
-    -n "$APPGW_HTTP_SETTINGS" --probe "$APPGW_SONDA" -o none
+    -n "$APPGW_HTTP_SETTINGS" --probe "$APPGW_SONDA" --timeout "$APPGW_TIMEOUT" -o none
 }
 
 # --- Paso 3: grupo de VMs (VMSS) --------------------------------------------------

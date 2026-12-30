@@ -21,7 +21,7 @@ cp .env.example .env      # .env está ignorado por git
 
 Todos los parámetros (región, zona, tamaño, mín./máx., health check, umbrales de escalado) están en `config.sh`.
 
-Cuando exista `app/cloud-init.yaml`, se usa en lugar del stub con `CLOUD_INIT=../../app/cloud-init.yaml ./crear-entorno.sh vmss`.
+Las VMs web instalan la app real con `app/cloud-init.yaml`, el mismo fichero que en AWS. Para probar solo la infraestructura con la app de prueba: `CLOUD_INIT=cloud-init-stub.yaml ./crear-entorno.sh vmss`.
 
 ## Ficheros
 
@@ -32,7 +32,7 @@ Cuando exista `app/cloud-init.yaml`, se usa en lugar del stub con `CLOUD_INIT=..
 | `destruir-entorno.sh` | Borra todos los recursos del grupo del entorno y deja el grupo vacío |
 | `comprobar-reparto.sh` | Solo lectura: salud de los backends y peticiones por host |
 | `crear-generador.sh` / `destruir-generador.sh` | VM con k6 en la suscripción del generador |
-| `cloud-init-stub.yaml` | Nginx con `/health` y `/work` de prueba (hasta que `app/` esté lista) |
+| `cloud-init-stub.yaml` | Nginx con `/health` y `/work` de prueba (opcional, para probar solo la infraestructura) |
 | `cloud-init-generador.yaml` | Instala k6 (versión fija) y stress-ng en el generador. Idéntico al de `infra/aws/` |
 | `plantilla-vacia.json` | Plantilla ARM vacía que usan los scripts de destrucción |
 
@@ -45,7 +45,7 @@ Cada paso pide confirmación (escribe `crear`) y puede repetirse: si el recurso 
 2. **Application Gateway:** `./crear-entorno.sh appgw` (5-10 min)
    `Standard_v2`, escucha en el 80, sonda `GET /health` al puerto 80 que espera `200` y cuerpo `ok`.
 3. **Grupo de VMs:** `./crear-entorno.sh vmss`
-   VMSS de 2 `Standard_B2als_v2` con Ubuntu 24.04 en la zona 1, registradas en el pool del Application Gateway, con el cloud-init del stub.
+   VMSS de 2 `Standard_B2als_v2` con Ubuntu 24.04 en la zona 1, registradas en el pool del Application Gateway, con la app real (`app/cloud-init.yaml`).
 4. **Comprobar reparto:** `./comprobar-reparto.sh` → las peticiones a `/work` deben repartirse entre `acpdweb000000` y `acpdweb000001`.
 5. **Autoescalado:** `./crear-entorno.sh autoescalado` → regla de 2 a 3 VMs por CPU media.
 6. **Generador:** `./crear-generador.sh` (en la otra suscripción). Al terminar comprueba que k6 está instalado y muestra su versión y la orden SSH para entrar.
@@ -66,5 +66,5 @@ Cada paso pide confirmación (escribe `crear`) y puede repetirse: si el recurso 
 | Escalado | CPU > 70 % (5 min) sube 1; < 30 % (10 min) baja 1; cooldown 5 min | Política de EC2 Auto Scaling | Provisional, se fija en las pruebas piloto |
 | Zonas del balanceador | Application Gateway regional (sin zona fijada) | El ALB exige al menos 2 subredes en zonas distintas | Diferencia a documentar; las VMs sí van en 1 zona en ambas |
 | Escalado del balanceador | Autoescalado del gateway de 1 a 3 instancias | El ALB escala solo | Sin equivalente exacto |
-| Timeout de petición al backend | Por defecto del Application Gateway (sin fijar aún) | Idle timeout del ALB (60 s por defecto) | Alinear con Gunicorn y Nginx según CLAUDE.md; la petición más cara (`N_MAX`) debe quedar por debajo |
+| Timeout de petición al backend | 60 s (`APPGW_TIMEOUT`) | Idle timeout del ALB: 60 s (`ALB_TIMEOUT`) | Nginx 60 s y Gunicorn 30 s; la petición más cara (`N_MAX`) queda por debajo |
 | Sustitución de VMs caídas | Pendiente (reparaciones automáticas del VMSS) | El ASG con health check del ELB las sustituye | Necesario para la prueba de fallo |

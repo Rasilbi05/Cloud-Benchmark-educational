@@ -39,7 +39,9 @@ VM_IMAGEN="Ubuntu2404"                # Ubuntu Server 24.04 LTS (Gen2)
 VM_USUARIO="azureuser"
 VM_PREFIJO_NOMBRE="acpdweb"           # Hostname: acpdweb000000, acpdweb000001...
 VM_PUERTO_APP=80                      # Contrato de la app: Nginx en 80/TCP
-CLOUD_INIT="${CLOUD_INIT:-$DIR_AZURE/cloud-init-stub.yaml}"
+# App real, el mismo fichero que en AWS. Para probar solo la infraestructura:
+#   CLOUD_INIT=cloud-init-stub.yaml ./crear-entorno.sh vmss
+CLOUD_INIT="${CLOUD_INIT:-$DIR_AZURE/../../app/cloud-init.yaml}"
 
 ESCALADO_MIN=2
 ESCALADO_MAX=3
@@ -62,6 +64,7 @@ APPGW_POOL="appGatewayBackendPool"         # Nombre por defecto que crea az
 APPGW_SONDA="sonda-health"
 APPGW_HTTP_SETTINGS="appGatewayBackendHttpSettings"  # Nombre por defecto que crea az
 AUTOESCALADO="${PREFIJO}-autoescalado"
+APPGW_TIMEOUT=60                      # segundos por petición. Paridad: idle timeout del ALB
 # Health check. Paridad: mismos valores en el target group del ALB de AWS.
 SONDA_RUTA="/health"
 SONDA_INTERVALO=10                    # segundos

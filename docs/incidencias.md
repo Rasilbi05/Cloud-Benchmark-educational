@@ -108,7 +108,7 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
 - **Síntoma:** el script de AWS crea la red y el balanceador, pero ninguna VM: `The specified instance type is not eligible for Free Tier`.
 - **Comprobado:** no es cuota (16 vCPU) ni permisos. La cuenta está en el plan gratuito (`aws freetier get-account-plan-state`), que en `eu-north-1` solo admite `t3.micro`, `t3.small`, `t4g.micro`, `t4g.small`, `c7i-flex.large` y `m7i-flex.large`.
 - **Falso positivo:** `run-instances --dry-run` responde que sí se podría crear, porque no comprueba el plan. Por eso en INC-04 se dio `t3.medium` por válido.
-- **Solución:** pendiente de decidir por el grupo. Mientras tanto, `crear_entorno.sh` comprueba el plan antes de crear nada.
+- **Solución:** Jose Carlos pasó la cuenta al plan estándar y el 12 dic se desplegó el entorno completo con `t3.medium` (ver `guia-aws.md`). `crear_entorno.sh` sigue comprobando el plan antes de crear nada.
 - **Otros fallos corregidos en los scripts de AWS:** `base64 -w 0 fichero` no funciona en macOS y cortaba el despliegue a medias; el script de destrucción ocultaba los errores al borrar grupos de seguridad y solo borraba una VPC.
 
 ---
@@ -130,9 +130,37 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
 
 ---
 
+## INC-12 · Jose Carlos sin acceso a la terminal de AWS
+
+- **Responsable:** Jose Carlos · **Fecha:** por completar
+- **Síntoma:** su cuenta no le dejaba acceder a la terminal de AWS. Tuvo que contactar con el soporte y estuvo varios días sin poder trabajar en AWS, lo que retrasó el despliegue.
+- **Solución:** por completar (fechas, mensaje de error y respuesta del soporte).
+
+---
+
+## INC-13 · El cloud-init de la app no instalaba la aplicación
+
+- **Fecha:** 10 dic 2026 (detectado), 30 dic 2026 (corregido) · **Responsables:** Raúl y Hugo
+- **Síntoma:** la VM arranca, pero la app no se instala. En `/var/log/cloud-init-output.log`: `/var/lib/cloud/instance/scripts/runcmd: 3: set: Illegal option -o pipefail`.
+- **Causa:** cloud-init junta los textos de `runcmd` en un script que ejecuta con `sh`. El `#!/bin/bash` del texto queda como un comentario. En Ubuntu 24.04 `sh` es `dash`, que no admite `pipefail` y termina en esa línea. Las pruebas del 10 dic usaron `bash -n`, que no lo detecta. Además, el fichero tenía tildes y flechas (mismo problema que INC-08).
+- **Solución:** guardar el script con `write_files` en `/usr/local/sbin/instalar-app.sh` y llamarlo desde `runcmd`, igual que en el generador. Fichero solo con ASCII. No hace falta mover `app-v1`: el cloud-init que se usa es el de la copia local de quien despliega.
+- **Añadido:** Nginx arranca después de Gunicorn. Al reencender una VM en la prueba de fallo, `/health` podía dar 200 antes de que la app estuviera lista.
+- **Probado:** en un contenedor de Ubuntu 24.04 con systemd. El fichero anterior falla con el mensaje de arriba y el nuevo deja `/health` y `/work` respondiendo. Falta probarlo en las dos nubes.
+
+---
+
+## INC-14 · El Auto Scaling group tarda en borrarse
+
+- **Fecha:** 30 dic 2026 · **Responsables:** Jose Carlos y Hugo
+- **Síntoma:** `destruir_entorno.sh` termina con el aviso de que queda el grupo autoescalado y pide repetirlo al cabo de un minuto.
+- **Causa:** no es un fallo del borrado. [`--force-delete`](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DeleteAutoScalingGroup.html) devuelve el control sin esperar a que terminen las instancias. El script esperaba a las instancias, al ALB y al NAT Gateway, pero no al grupo, y la verificación final lo miraba una sola vez.
+- **Solución:** antes de la verificación, consultar cada 15 s hasta que el grupo desaparezca, con un máximo de 10 min. Probado con la CLI de AWS simulada; falta un borrado real.
+
+---
+
 ## Pendiente
 
-- [ ] Decidir el tamaño de VM o el plan de la cuenta de AWS (INC-09).
+- [x] Decidir el tamaño de VM o el plan de la cuenta de AWS (INC-09).
 - [ ] Presupuesto y alertas de gasto en las dos suscripciones de Azure y en la cuenta de AWS. (Suscripción de Hugo: hecho, presupuesto «ACPD» en la cuenta de facturación.)
 - [ ] Proveedores de Azure registrados (`Microsoft.Compute`, `Microsoft.Network`, `Microsoft.Insights`) en las dos suscripciones.
 - [ ] Roles de servicio de AWS creados (`elasticloadbalancing` y `autoscaling`).

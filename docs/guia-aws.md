@@ -20,24 +20,23 @@ Pasos para montar el entorno de AWS desde cero con los scripts de `infra/aws/`. 
 
 ```
 cd infra/aws
-cp config.env.example .env      # .env está ignorado por git
-# Edita .env: KEY_NAME (nombre del Key Pair en eu-north-1) y GEN_SSH_ORIGEN (opcional)
+# Edita config.env: KEY_NAME (nombre del Key Pair en eu-north-1) y GEN_SSH_ORIGEN (opcional)
 
 ```
 
-Todos los parámetros (región, tipo de instancia, mín./máx. del ASG, *health check*, umbrales y ventanas de escalado) están centralizados en `.env`.
+Todos los parámetros (región, tipo de instancia, mín./máx. del ASG, *health check*, umbrales y ventanas de escalado) están centralizados en `config.env`.
 
-Cuando `app/` esté lista, se sustituirá `user-data-app.sh` por el arranque definitivo de la aplicación con Gunicorn y Nginx.
+Las VMs web instalan la app real con `app/cloud-init.yaml`, el mismo fichero que en Azure. Para probar solo la infraestructura con la app de prueba: `CLOUD_INIT=user-data-app.sh ./crear_entorno.sh`.
 
 ## Ficheros
 
 | Fichero | Qué hace | 
 | ----- | ----- | 
-| `config.env.example` / `.env` | Parámetros de despliegue (región, tamaños, umbrales de escalado y clave SSH) | 
+| `config.env` | Parámetros de despliegue (región, tamaños, umbrales de escalado y clave SSH) | 
 | `crear_entorno.sh` | Crea VPC, subredes, NAT Gateway, Security Groups, ALB, Launch Template, ASG y generador `k6` | 
-| `destruir_entorno.sh` | Borra todos los recursos con etiqueta `Project=acpd-bench` con reintentos ante `DependencyViolation` | 
+| `destruir_entorno.sh` | Borra todos los recursos con etiqueta `Project=acpd-bench`, con reintentos ante `DependencyViolation`, y espera a que desaparezca el ASG (INC-14) | 
 | `prueba-fallo.sh` | Apaga de golpe una VM sana del ASG (`parar`) suspendiendo la sustitución y la vuelve a arrancar (`arrancar <id>`) | 
-| `user-data-app.sh` | Stub de Nginx con `/health` y `/work` de prueba (solo caracteres ASCII, ver INC-08) | 
+| `user-data-app.sh` | Opcional. App de prueba: stub de Nginx con `/health` y `/work` de prueba (solo caracteres ASCII, ver INC-08) | 
 | `cloud-init-generador.yaml` | Instala `k6` y herramientas de carga en la instancia generadora | 
 
 ## Pasos
@@ -54,7 +53,7 @@ Los scripts `crear_entorno.sh` y `destruir_entorno.sh` piden confirmación inter
 
    * Lanza la instancia generadora `t3.medium` en AZ2 con acceso SSH restringido a `GEN_SSH_ORIGEN`.
 
-2. **Comprobar salud y reparto:** esperar \~60-90 s tras finalizar el script y consultar `/health` y `/work` contra el DNS del ALB.
+2. **Comprobar salud y reparto:** esperar unos minutos tras finalizar el script (la app real tarda más que la de prueba) y consultar `/health` y `/work` contra el DNS del ALB.
 
 3. **Comprobar generador `k6`:** conectar por SSH (`ssh -i ~/.ssh/acpd-aws-key.pem ubuntu@<IP_GENERADOR>`) y verificar `k6 version`.
 
@@ -145,5 +144,5 @@ Los scripts `crear_entorno.sh` y `destruir_entorno.sh` piden confirmación inter
 | Escalado | EC2 Auto Scaling: CPU > 70 % (5 min) sube 1; < 30 % (10 min) baja 1; cooldown 5 min | VMSS Autoscale: mismos umbrales y ventanas | Evalúa la CPU media de un único periodo en ambas nubes | 
 | Zonas del balanceador | El ALB exige al menos 2 subredes en zonas distintas (`AZ1` y `AZ2`) | Application Gateway regional (sin zona fijada) | Las VMs web sí van en una sola zona en ambas nubes | 
 | Escalado del balanceador | El ALB escala automáticamente | Autoescalado del gateway de 1 a 3 instancias | Sin equivalente exacto configurable en ALB | 
-| Timeout de petición al backend | Idle timeout del ALB (60 s por defecto) | Por defecto del Application Gateway | Alinear con Gunicorn y Nginx para que `N_MAX` quede por debajo | 
+| Timeout de petición al backend | Idle timeout del ALB: 60 s (`ALB_TIMEOUT`) | Request timeout: 60 s (`APPGW_TIMEOUT`) | Nginx 60 s y Gunicorn 30 s; `N_MAX` queda por debajo | 
 | Sustitución de VMs caídas | Activa por defecto en ASG (`ELB`); suspendida durante `prueba-fallo.sh` | Pendiente de activar reparaciones automáticas en VMSS | Comportamiento alineado para la prueba de caída y recuperación | 

@@ -13,6 +13,8 @@ else
   error "Falta ${SCRIPT_DIR}/config.env."
 fi
 
+[[ -f "${CLOUD_INIT}" ]] || error "No existe el cloud-init ${CLOUD_INIT}."
+
 # 0. Comprobaciones previas (solo lectura): mejor fallar aquí que a medio desplegar
 CUENTA=$(aws sts get-caller-identity --query Account --output text) \
   || error "La CLI de AWS no tiene credenciales válidas."
@@ -157,6 +159,9 @@ ALB_INFO=$(aws elbv2 create-load-balancer --region "${AWS_REGION}" --name "${PRO
 ALB_ARN=$(echo "${ALB_INFO}" | awk '{print $1}')
 ALB_DNS=$(echo "${ALB_INFO}" | awk '{print $2}')
 
+aws elbv2 modify-load-balancer-attributes --region "${AWS_REGION}" --load-balancer-arn "${ALB_ARN}" \
+  --attributes "Key=idle_timeout.timeout_seconds,Value=${ALB_TIMEOUT}" > /dev/null
+
 aws elbv2 create-listener --region "${AWS_REGION}" --load-balancer-arn "${ALB_ARN}" \
   --protocol HTTP --port 80 --default-actions "Type=forward,TargetGroupArn=${TG_ARN}" > /dev/null
 
@@ -167,7 +172,7 @@ CREDITOS=""
 case "${INSTANCE_TYPE}" in
   t*) CREDITOS='"CreditSpecification": {"CpuCredits": "unlimited"},' ;;
 esac
-USER_DATA_B64=$(base64 < "${SCRIPT_DIR}/user-data-app.sh" | tr -d '\n')
+USER_DATA_B64=$(base64 < "${CLOUD_INIT}" | tr -d '\n')
 aws ec2 create-launch-template --region "${AWS_REGION}" --launch-template-name "${PROJECT_TAG}-lt" \
   --tag-specifications "ResourceType=launch-template,Tags=[{Key=Project,Value=${PROJECT_TAG}}]" \
   --launch-template-data "{
@@ -233,4 +238,6 @@ echo ""
 echo "=== Despliegue completado ==="
 echo "URL Balanceador (ALB): http://${ALB_DNS}"
 echo "IP Generador k6:       ${GEN_IP} (ssh -i ~/.ssh/${KEY_NAME}.pem ubuntu@${GEN_IP})"
+echo "App desplegada:        ${CLOUD_INIT}"
+echo "Las VMs web tardan unos minutos en estar sanas: hasta entonces el ALB responde 502 o 503."
 echo "Recuerda ejecutar ./destruir_entorno.sh al terminar tus pruebas."
