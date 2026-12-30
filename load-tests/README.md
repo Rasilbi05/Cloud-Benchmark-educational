@@ -2,7 +2,7 @@
 
 Un solo script (`pruebas.js`) para las dos nubes: solo cambia `URL`. `ejecutar.sh` lo lanza y guarda los datos con el nombre acordado. Se ejecuta **siempre desde la VM generadora de esa nube**, nunca desde un portátil.
 
-> Calibrado en las dos nubes el 30 dic 2026. Los tiempos y porcentajes se confirman en la prueba piloto.
+> Calibrado en las dos nubes el 30 dic 2026. Ese mismo día se hizo el primer ensayo en Azure, con los cuatro escenarios. Falta el de AWS.
 
 ## Escenarios
 
@@ -32,6 +32,7 @@ Por qué estos valores:
 - **Pico al 130 %:** satura 2 VMs, pero 3 lo aguantan (su capacidad es del 150 %). Así se ve la recuperación cuando entra la tercera.
 - **Fallo al 30 %:** la VM que queda sola se pone al 60 % de CPU, por debajo del 70 % que dispara el autoescalado.
 - **Más de 10 min de carga alta:** la regla usa la media de CPU de 5 min y en Azure la tercera VM tardó unos 6 min en entrar.
+- **Rampa hasta el 150 %:** es justo la capacidad de 3 VMs. Al entrar la tercera, la cola deja de crecer pero no se vacía, y el p95 sigue en unos 15 s hasta el final (medido en Azure). Se mantiene de momento: la rampa busca el punto de saturación y la recuperación se mide en `pico`. Si se cambia, hay que repetir las rampas ya hechas.
 - **Menos de 30 min seguidos de carga alta**, por los créditos de CPU (INC-10).
 
 ## 1. Calibrar (una vez, en las dos nubes)
@@ -59,26 +60,29 @@ git clone https://github.com/Rasilbi05/Cloud-Benchmark-educational.git
 cd Cloud-Benchmark-educational/load-tests
 tmux
 ./ejecutar.sh aws linea-base 1
+./ejecutar.sh aws fallo 1
 ./ejecutar.sh aws rampa 1
 ./ejecutar.sh aws pico 1
-./ejecutar.sh aws fallo 1
 ```
 
+Usar siempre este orden en las dos nubes: `linea-base` y `fallo` no hacen entrar la tercera VM, así que solo hay que esperar a que se retire una vez, entre `rampa` y `pico`.
+
 Antes de **cada** escenario, comprobar:
-- [ ] El grupo tiene exactamente 2 VMs sanas. Después de `rampa` y `pico` hay que esperar a que se retire la tercera (15 min o más).
+- [ ] El grupo tiene exactamente 2 VMs sanas. Después de `rampa` y `pico` hay que esperar a que se retire la tercera (unos 10 min en el primer ensayo de Azure).
 - [ ] Los créditos de CPU de las VMs de Azure (*CPU Credits Remaining*) son 40 o más. Si llegan a 0 durante la prueba, esa repetición se descarta (INC-10).
 
-En `fallo`, desde el portátil: `infra/<nube>/prueba-fallo.sh parar` en el minuto 3 y `arrancar <id>` en el minuto 6. Guardar las horas que muestra el script.
+En `fallo`, desde el portátil: `infra/<nube>/prueba-fallo.sh parar` en el minuto 3 y `arrancar <id>` en el minuto 6. Guardar las horas que muestra el script en un `.notas.txt` junto a los datos ([formato](../results/analysis/README.md#qué-hay-que-apuntar-a-mano)).
 
 ## 3. Recoger los datos
 
-Cada ejecución deja tres ficheros en `results/raw/<nube>/<escenario>/<AAAAMMDD-HHMM>_rep<N>`:
+Cada ejecución deja estos ficheros en `results/raw/<nube>/<escenario>/<AAAAMMDD-HHMM>_rep<N>`:
 
 | Fichero | Contenido |
 | --- | --- |
 | `.csv.gz` | Todas las peticiones, con hora en milisegundos (UTC) |
 | `.json` | Resumen: peticiones/s, mediana, p95, p99 y errores |
 | `.meta.txt` | Inicio, fin, `N`, `CAPACIDAD`, versión de k6 y commit (sale `desconocido` si no se ha clonado el repo) |
+| `.notas.txt` | Se escribe a mano. En `fallo`, las horas de apagado y arranque; en cualquier escenario, `descartada=<motivo>` si la repetición no vale |
 
 Copiarlos al repo **antes de destruir el entorno**, desde el portátil y en la raíz del repo:
 
@@ -95,7 +99,7 @@ De dónde sale cada métrica:
 | Reacción del autoescalado | `.csv.gz`: desde que empieza la subida hasta la primera fila `peticiones_por_host` con un tercer `host` |
 | Detección del fallo | `.csv.gz`: desde la hora del apagado hasta el último error |
 | Recuperación | `.csv.gz`: desde la hora del arranque hasta que el `host` caído vuelve a responder |
-| CPU y número de VMs | CloudWatch y Azure Monitor, entre `inicio` y `fin` |
+| CPU y número de VMs | CloudWatch y Azure Monitor, entre `inicio` y `fin`. En Azure, con `infra/azure/exportar-metricas.sh` **antes de destruir** |
 | Coste | Cost Explorer y Cost Management, un día después |
 
 ## Probar cambios en el script

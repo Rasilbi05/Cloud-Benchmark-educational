@@ -1,0 +1,11 @@
+nube=azure
+escenario=linea-base
+repeticion=1
+inicio=2026-12-30T13:30:25Z
+fin=2026-12-30T13:35:25Z
+n=200000
+capacidad=13.4
+minuto=60
+k6=k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)
+commit=c1388e40e724d5f8f537baafa551c20f641a3ef1
+codigo_salida=0

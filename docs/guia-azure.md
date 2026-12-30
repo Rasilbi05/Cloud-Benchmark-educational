@@ -3,6 +3,8 @@
 Pasos para montar el entorno de Azure desde cero con los scripts de `infra/azure/`. Se irá completando con los comandos y resultados reales de cada despliegue.
 
 > Estado (8 dic 2026): primer despliegue completo probado (red, Application Gateway, VMSS, reparto 21/19, autoescalado 2→3 en unos 6 min con reparto 20/20/20) y destruido; el borrado tardó unos 15 min. Ver INC-08 en `incidencias.md`.
+>
+> Estado (30 dic 2026): desplegado con la app real (reparto 20/20), calibrado y hecho el primer ensayo de los cuatro escenarios. Todo destruido al terminar. Resultados en `results/raw/azure/`.
 
 ## Punto de partida
 
@@ -31,6 +33,8 @@ Las VMs web instalan la app real con `app/cloud-init.yaml`, el mismo fichero que
 | `crear-entorno.sh` | Red, Application Gateway, VMSS y autoescalado. Se puede lanzar por pasos |
 | `destruir-entorno.sh` | Borra todos los recursos del grupo del entorno y deja el grupo vacío |
 | `comprobar-reparto.sh` | Solo lectura: salud de los backends y peticiones por host |
+| `prueba-fallo.sh` | Apaga y vuelve a encender una VM en el escenario `fallo` |
+| `exportar-metricas.sh` | Solo lectura: guarda la CPU, los créditos, el número de VMs y las acciones de escalado de Azure Monitor |
 | `crear-generador.sh` / `destruir-generador.sh` | VM con k6 en la suscripción del generador |
 | `cloud-init-stub.yaml` | Nginx con `/health` y `/work` de prueba (opcional, para probar solo la infraestructura) |
 | `cloud-init-generador.yaml` | Instala k6 (versión fija) y stress-ng en el generador. Idéntico al de `infra/aws/` |
@@ -46,10 +50,13 @@ Cada paso pide confirmación (escribe `crear`) y puede repetirse: si el recurso 
    `Standard_v2`, escucha en el 80, sonda `GET /health` al puerto 80 que espera `200` y cuerpo `ok`.
 3. **Grupo de VMs:** `./crear-entorno.sh vmss`
    VMSS de 2 `Standard_B2als_v2` con Ubuntu 24.04 en la zona 1, registradas en el pool del Application Gateway, con la app real (`app/cloud-init.yaml`).
+   Si termina con `NoRegisteredProviderFound`, lo normal es que el grupo se haya creado bien: ver INC-16.
 4. **Comprobar reparto:** `./comprobar-reparto.sh` → las peticiones a `/work` deben repartirse entre `acpdweb000000` y `acpdweb000001`.
 5. **Autoescalado:** `./crear-entorno.sh autoescalado` → regla de 2 a 3 VMs por CPU media.
 6. **Generador:** `./crear-generador.sh` (en la otra suscripción). Al terminar comprueba que k6 está instalado y muestra su versión y la orden SSH para entrar.
-7. **Al terminar la sesión:** `./destruir-entorno.sh` y `./destruir-generador.sh`, y comprobar que los grupos quedan vacíos.
+7. **Pruebas:** seguir `load-tests/README.md`. Las VMs nuevas tardan unos minutos en publicar los créditos de CPU.
+8. **Guardar las métricas, antes de destruir:** esperar unos 3 min al final de la última prueba, porque Azure Monitor publica con retraso, y ejecutar `./exportar-metricas.sh <inicio> <fin> ../../results/raw/azure/metricas/<AAAAMMDD>_rep<N>` (horas UTC, como `2026-12-30T13:28:00Z`).
+9. **Al terminar la sesión:** `./destruir-entorno.sh` y `./destruir-generador.sh`, y comprobar que los grupos quedan vacíos.
 
 ## Decisiones de diseño
 
