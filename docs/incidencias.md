@@ -158,6 +158,18 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
 
 ---
 
+## INC-15 · Azure aguanta casi el doble de carga que AWS
+
+- **Fecha:** 30 dic 2026 · **Responsables:** Hugo, Jose Carlos y Raúl
+- **Síntoma:** con `N=200000` y 2 VMs, la calibración da 26,1 peticiones/s en Azure y 13,4 en AWS. Sin carga, cada petición tarda unos 83 ms en Azure y unos 140 ms en AWS. En AWS se comprobó que las dos VMs se repartieron el trabajo (1609 y 1606 peticiones).
+- **Causa:** sin confirmar. Lo más probable es el procesador: [Intel Xeon de 1.ª o 2.ª generación](https://aws.amazon.com/ec2/instance-types/t3/) en `t3` y [AMD EPYC 7763v](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series) en `B2als_v2`.
+- **Problema:** el diseño inicial usaba la capacidad menor (13,4) en las dos nubes. Con esa carga, Azure no llegaría al 70 % de CPU que activa la tercera VM.
+- **Alternativas descartadas:** la misma carga en todo, calculada con Azure (AWS seguiría saturado con 3 VMs), y todo relativo a cada nube (ninguna prueba tendría la misma carga en las dos).
+- **Decisión:** línea base y fallo con la misma carga en las dos nubes; rampa y pico al mismo porcentaje de la capacidad de cada una. En rampa y pico se comparan los tiempos de reacción y recuperación, no las peticiones/s.
+- **Limitación:** hay una sola calibración por nube y se supone que 3 VMs rinden 1,5 veces lo que 2.
+
+---
+
 ## Pendiente
 
 - [x] Decidir el tamaño de VM o el plan de la cuenta de AWS (INC-09).
