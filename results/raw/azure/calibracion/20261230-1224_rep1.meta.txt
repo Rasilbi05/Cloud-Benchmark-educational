@@ -1,0 +1,11 @@
+nube=azure
+escenario=calibracion
+repeticion=1
+inicio=2026-12-30T12:24:58Z
+fin=2026-12-30T12:28:58Z
+n=200000
+capacidad=
+minuto=60
+k6=k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)
+commit=7d70694193fdd20618d234248f3bb033b7780a1c
+codigo_salida=0
