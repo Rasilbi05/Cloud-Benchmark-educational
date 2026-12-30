@@ -27,6 +27,7 @@ VENTANA = 30          # s; tamaño de los tramos en que se agrupan las peticione
 SEGUIDAS = 3          # ventanas seguidas que debe durar un cambio para darlo por bueno
 FACTOR_LATENCIA = 2   # degradado: mediana de la ventana > 2 veces la del inicio de la prueba...
 MAX_PERDIDAS = 0.05   # ...o más del 5 % de peticiones con error o no enviadas
+P95_LENTO_MS = 1000   # cola vaciada: el p95 de la ventana baja de este valor
 REFERENCIA_MIN = 2    # minutos iniciales que se usan como latencia de referencia
 REPETICIONES = 3
 
@@ -54,7 +55,8 @@ METRICAS = {
     "saturacion_rps": ("Saturación: carga (peticiones/s)", 1),
     "reaccion_s": ("Reacción del autoescalado (s)", 0),
     "reaccion_carga_pct": ("Carga al entrar la 3.ª VM (% de la capacidad)", 0),
-    "recuperacion_pico_s": ("Servicio normalizado tras la subida (s)", 0),
+    "recuperacion_pico_s": ("Servicio normalizado tras la subida: mediana y pérdidas (s)", 0),
+    "cola_vacia_s": ("Servicio normalizado tras la subida: p95 por debajo de 1 s (s)", 0),
     "deteccion_s": ("Detección del fallo: último error recibido (s)", 0),
     "deteccion_envio_s": ("Detección del fallo: último envío fallido (s)", 0),
     "recuperacion_s": ("Recuperación de la VM (s)", 0),
@@ -183,14 +185,15 @@ def por_ventanas(p):
         v[c + "_s"] = v[c] / ancho
     v["t"] = v.index * ancho
     ref = pet.ms[(pet.envio < p["t0"] + REFERENCIA_MIN * p["minuto"]) & pet.ok].median()
+    v["lenta"] = v.p95 > P95_LENTO_MS
     v["degradada"] = (v.p50 > FACTOR_LATENCIA * ref) | (v.perdidas_pct > 100 * MAX_PERDIDAS)
     return v
 
 
-def primer_cambio(v, valor, desde=0.0, hasta=np.inf):
-    """Segundo en que empieza la primera racha de SEGUIDAS ventanas con degradada == valor."""
+def primer_cambio(v, valor, desde=0.0, hasta=np.inf, columna="degradada"):
+    """Segundo en que empieza la primera racha de SEGUIDAS ventanas con columna == valor."""
     s = v[(v.t >= desde) & (v.t < hasta)]
-    racha = (s.degradada == valor).astype(int)
+    racha = (s[columna] == valor).astype(int)
     seguidas = racha[::-1].rolling(SEGUIDAS).sum()[::-1]
     buenas = s.t[seguidas == SEGUIDAS]
     return buenas.iloc[0] if len(buenas) else np.nan
@@ -277,6 +280,12 @@ def metricas(p):
                 r["recuperacion_pico_s"] = buena - subida
                 if pd.isna(buena):
                     avisar(f"{p['nombre']}: el servicio no volvió a la normalidad mientras duró el pico.")
+            # La mediana no ve la cola que queda en una parte de las VMs; el p95, sí.
+            lenta = primer_cambio(v, True, subida, columna="lenta")
+            if pd.notna(lenta):
+                r["cola_vacia_s"] = primer_cambio(v, False, lenta, PICO_BAJADA_MIN * p["minuto"], "lenta") - subida
+                if pd.isna(r["cola_vacia_s"]):
+                    avisar(f"{p['nombre']}: el p95 no bajó de {P95_LENTO_MS} ms mientras duró el pico.")
     elif esc == "fallo":
         r.update(metricas_fallo(p))
     return r
@@ -404,7 +413,8 @@ def graf_errores(res, args):
 
 
 def graf_tiempos(res, args):
-    grupos = [("pico", "Pico, desde la subida", ["reaccion_s", "recuperacion_pico_s"], ["Entra la\n3.ª VM", "Servicio\nnormalizado"]),
+    grupos = [("pico", "Pico, desde la subida", ["reaccion_s", "recuperacion_pico_s", "cola_vacia_s"],
+               ["Entra la\n3.ª VM", "Normalizado\n(mediana)", "Normalizado\n(p95 < 1 s)"]),
               ("fallo", "Fallo", ["deteccion_envio_s", "deteccion_s", "recuperacion_s"],
                ["Último envío\nfallido", "Último error\nrecibido", "Vuelve la VM\ntras el arranque"])]
     grupos = [g for g in grupos if res[res.escenario == g[0]].reindex(columns=g[2]).notna().any(axis=None)]
@@ -452,7 +462,7 @@ def graf_evolucion(pruebas, esc, args):
             t = np.median([p["marcas"][nombre] / p["minuto"] for p in suyas if nombre in p["marcas"]])
             for i in range(len(filas)):
                 ejes[i][j].axvline(t, color=TINTA2, lw=1.2, ls=(0, (5, 3)))
-            ejes[3][j].annotate(f"{nombre} ({num(t)} min)", (t, 0.16 - 0.13 * (n % 2)), xycoords=("data", "axes fraction"),
+            ejes[3][j].annotate(f"{nombre} ({num(t)} min)", (t, (0.16, 0.03, 0.29)[n % 3]), xycoords=("data", "axes fraction"),
                                 xytext=(4, 0), textcoords="offset points", fontsize=8,
                                 bbox={"fc": "white", "ec": "none", "pad": 0.8})
         ejes[-1][j].set_xlabel("Minutos desde el inicio")

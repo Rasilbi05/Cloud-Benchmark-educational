@@ -145,7 +145,7 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
 - **Causa:** cloud-init junta los textos de `runcmd` en un script que ejecuta con `sh`. El `#!/bin/bash` del texto queda como un comentario. En Ubuntu 24.04 `sh` es `dash`, que no admite `pipefail` y termina en esa línea. Las pruebas del 10 dic usaron `bash -n`, que no lo detecta. Además, el fichero tenía tildes y flechas (mismo problema que INC-08).
 - **Solución:** guardar el script con `write_files` en `/usr/local/sbin/instalar-app.sh` y llamarlo desde `runcmd`, igual que en el generador. Fichero solo con ASCII. No hace falta mover `app-v1`: el cloud-init que se usa es el de la copia local de quien despliega.
 - **Añadido:** Nginx arranca después de Gunicorn. Al reencender una VM en la prueba de fallo, `/health` podía dar 200 antes de que la app estuviera lista.
-- **Probado:** en un contenedor de Ubuntu 24.04 con systemd. El fichero anterior falla con el mensaje de arriba y el nuevo deja `/health` y `/work` respondiendo. Falta probarlo en las dos nubes.
+- **Probado:** en un contenedor de Ubuntu 24.04 con systemd. El fichero anterior falla con el mensaje de arriba y el nuevo deja `/health` y `/work` respondiendo. En las dos nubes funcionó el 30 dic 2026: las VMs instalaron la app solas. En Azure se comprobó también con las que añade el autoescalado.
 
 ---
 
@@ -167,6 +167,25 @@ La comparación sigue siendo justa porque se mantiene la **paridad** entre nubes
 - **Alternativas descartadas:** la misma carga en todo, calculada con Azure (AWS seguiría saturado con 3 VMs), y todo relativo a cada nube (ninguna prueba tendría la misma carga en las dos).
 - **Decisión:** línea base y fallo con la misma carga en las dos nubes; rampa y pico al mismo porcentaje de la capacidad de cada una. En rampa y pico se comparan los tiempos de reacción y recuperación, no las peticiones/s.
 - **Limitación:** hay una sola calibración por nube y se supone que 3 VMs rinden 1,5 veces lo que 2.
+
+---
+
+## INC-16 · Azure devuelve un error al crear el VMSS, pero lo crea
+
+- **Fecha:** 30 dic 2026 · **Responsable:** Hugo
+- **Síntoma:** `crear-entorno.sh vmss` termina con `NoRegisteredProviderFound`: `belgiumcentral` no admite la versión de API `2026-09-01` para `virtualMachineScaleSets`. Pasó en los dos despliegues del día. El 8 dic, con la misma Azure CLI (2.94.0), no pasaba.
+- **Diagnóstico:** `az deployment operation group list` muestra la operación `Create` como `Succeeded` y solo falla la lectura posterior (`Read`). El grupo queda bien: 2 VMs sanas y reparto 20/20.
+- **Causa:** sin confirmar. Parece que Azure lee el recurso con una versión de API que aún no está disponible en la región.
+- **Qué hacer:** comprobar que el grupo tiene 2 VMs (`./crear-entorno.sh resumen`) y seguir con `./crear-entorno.sh autoescalado`. No hay que borrar nada.
+
+---
+
+## INC-17 · Primera repetición de fallo en Azure descartada
+
+- **Fecha:** 30 dic 2026 · **Responsable:** Hugo
+- **Síntoma:** la VM se apagó en el minuto 3, pero no se encendió en el 6, sino en el 10.
+- **Causa:** `prueba-fallo.sh` se lanzó desde otro script, que buscaba el id de la VM en la pregunta de confirmación. Bash solo muestra esa pregunta en una terminal interactiva.
+- **Solución:** leer el id de la línea «Para recuperarla: ./prueba-fallo.sh arrancar <id>», que sale siempre. La repetición `20261230-1336_rep1` se conserva marcada como descartada en su `.notas.txt`; la válida es `20261230-1349_rep1`.
 
 ---
 
