@@ -37,7 +37,7 @@ La planificación preveía grupos de 2 a 4 VMs repartidos en 2 zonas y regiones 
 El detalle de las comprobaciones realizadas está en `docs/incidencias.md`.
 
 ## Escenarios de prueba
-Cada escenario se ejecuta **tres veces por nube**, en las mismas condiciones.
+Cada escenario se ejecuta **tres veces por nube**. Línea base y fallo envían las mismas peticiones por segundo a las dos nubes; rampa y pico, el mismo porcentaje de la capacidad de cada una (INC-15 en `docs/incidencias.md`).
 
 | Escenario | Qué hace | Qué permite medir |
 | --- | --- | --- |

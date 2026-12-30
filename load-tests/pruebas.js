@@ -5,7 +5,7 @@
 //   URL        http://<balanceador>, sin barra final (obligatoria)
 //   ESCENARIO  calibracion | linea-base | rampa | pico | fallo (obligatoria)
 //   N          iteraciones de /work por petición (obligatoria)
-//   CAPACIDAD  peticiones/s que saturan 2 VMs, medidas con «calibracion»
+//   CAPACIDAD  peticiones/s que son el 100 % de los escenarios (la elige ejecutar.sh)
 //   MINUTO     segundos que dura cada «minuto» (60). Solo se baja para probar el script.
 //   SALIDA     fichero JSON del resumen
 import http from 'k6/http';

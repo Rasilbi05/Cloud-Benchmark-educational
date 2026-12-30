@@ -162,7 +162,8 @@ Así el balanceador, el autoescalado y el reparto se pueden probar sin la app. C
 | Pico | Subida brusca de usuarios | Tiempo de reacción del autoescalado y errores durante la subida |
 | Fallo | Se detiene una instancia bajo carga | Detección por health check y tiempo de recuperación |
 
-- El mismo script k6 para las dos nubes; solo cambia la URL de destino (variable de entorno).
+- El mismo script k6 para las dos nubes; solo cambian la URL de destino (variable de entorno) y la carga de rampa y pico.
+- **Carga (decidido el 30 dic 2026, INC-15):** `N=200000` en las dos nubes. Línea base y fallo envían las mismas peticiones/s a las dos; rampa y pico, el mismo porcentaje de la capacidad de cada una. Valores en `load-tests/capacidad.env`; duraciones y porcentajes en `load-tests/README.md`. No cambiarlos durante la campaña.
 - k6 se ejecuta **desde la VM generadora de la misma región**, nunca desde un portátil (se mediría la conexión doméstica).
 - 3 repeticiones de cada escenario por nube.
 - La prueba de fallo usa `stress-ng` y/o los comandos de la CLI para detener instancias.
@@ -216,7 +217,7 @@ Cada día de retraso en una entrega penaliza 0,25 puntos. La demo en directo nec
 ## Pendiente de decidir (pregunta, no supongas)
 
 - Umbrales de autoescalado (métrica, porcentaje, cooldown): se ajustan en las pruebas piloto.
-- Duración y número de usuarios virtuales de cada escenario k6.
+- Duraciones y porcentajes de los escenarios k6: propuestos en `load-tests/README.md`, se confirman en la prueba piloto.
 - Si se usa Terraform o se queda en scripts de CLI.
 
 Cuando el grupo decida alguno de estos puntos, actualiza esta sección y el README.
