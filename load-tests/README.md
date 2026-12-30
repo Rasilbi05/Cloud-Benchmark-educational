@@ -2,21 +2,32 @@
 
 Un solo script (`pruebas.js`) para las dos nubes: solo cambia `URL`. `ejecutar.sh` lo lanza y guarda los datos con el nombre acordado. Se ejecuta **siempre desde la VM generadora de esa nube**, nunca desde un portátil.
 
-> Propuesta del 30 dic 2026, pendiente de revisar por Raúl. Los tiempos y porcentajes se confirman en la prueba piloto. El script está probado en local; falta probarlo en las nubes.
+> Calibrado en las dos nubes el 30 dic 2026. Los tiempos y porcentajes se confirman en la prueba piloto.
 
 ## Escenarios
 
-Las tasas son un porcentaje de `CAPACIDAD`: las peticiones por segundo que saturan 2 VMs.
+Las tasas son un porcentaje de la capacidad: las peticiones por segundo que saturan 2 VMs.
+
+| Escenario | AWS | Azure | Referencia |
+| --- | --- | --- | --- |
+| `linea-base` | 2,7/s | 2,7/s | La capacidad menor: misma carga |
+| `fallo` | 4,0/s | 4,0/s | La capacidad menor: misma carga |
+| `rampa` | De 1,3 a 20,1/s | De 2,6 a 39,2/s | La de cada nube: misma saturación |
+| `pico` | De 2,7 a 17,4/s | De 5,2 a 33,9/s | La de cada nube: misma saturación |
+
+`ejecutar.sh` elige la referencia y la guarda en `.meta.txt`.
 
 | Escenario | Carga | Duración | Qué se mide |
 | --- | --- | --- | --- |
-| `calibracion` | 8 usuarios sin pausa | 4 min | `CAPACIDAD` (no cuenta como resultado) |
+| `calibracion` | 8 usuarios sin pausa | 4 min | Peticiones/s que saturan 2 VMs |
 | `linea-base` | 20 % constante | 5 min | Latencia sin saturación ni escalado |
 | `rampa` | Del 10 al 150 % en 15 min y 10 min al 150 % | 25 min | Punto de saturación y momento en que entra la tercera VM |
 | `pico` | 2 min al 20 %, salto al 130 % en 10 s, 15 min, y 3 min al 20 % | unos 20 min | Reacción del autoescalado y errores en la subida |
 | `fallo` | 30 % constante; se apaga una VM en el minuto 3 y se enciende en el 6 | 12 min | Detección de la caída y recuperación |
 
 Por qué estos valores:
+- **Dos referencias.** Con el mismo `N`, Azure aguanta casi el doble que AWS (26,1 frente a 13,4 peticiones/s). Con la misma carga en todo, o Azure no llega a escalar o AWS sigue saturado incluso con 3 VMs. Por eso `rampa` y `pico` van según la capacidad de cada nube.
+- **Qué se puede comparar.** En `linea-base` y `fallo`, latencias y errores directamente. En `rampa` y `pico`, los tiempos de reacción y la evolución; sus peticiones/s y latencias se publican siempre junto a la carga enviada. La diferencia de potencia se ve en la calibración.
 - **Tasa fija, no usuarios fijos.** Con usuarios fijos, una nube más lenta recibiría menos peticiones y parecería que aguanta mejor.
 - **Pico al 130 %:** satura 2 VMs, pero 3 lo aguantan (su capacidad es del 150 %). Así se ve la recuperación cuando entra la tercera.
 - **Fallo al 30 %:** la VM que queda sola se pone al 60 % de CPU, por debajo del 70 % que dispara el autoescalado.
@@ -25,16 +36,18 @@ Por qué estos valores:
 
 ## 1. Calibrar (una vez, en las dos nubes)
 
-1. Con el entorno recién desplegado, comprobar cuánto tarda una petición: `curl "$URL/work?n=200000"`. El campo `ms` debe rondar los 100 ms. Elegir **un único `N`** para las dos nubes.
-2. Lanzar `calibracion` en cada nube y apuntar las peticiones por segundo.
-3. `CAPACIDAD` es **la menor de las dos**, y se usa la misma en AWS y en Azure. Si cada nube usara la suya, recibirían cargas distintas y no se podrían comparar.
-4. Apuntar `N` y `CAPACIDAD` en este fichero y no cambiarlos durante la campaña.
+Hecho el 30 dic 2026 con una ejecución por nube:
+
+| | AWS | Azure |
+| --- | --- | --- |
+| Peticiones/s con 2 VMs saturadas | 13,4 | 26,1 |
+| Tiempo de una petición sin carga | unos 140 ms | unos 83 ms |
+
+Si hay que repetirlo: comprobar que las dos VMs responden y que su CPU llega cerca del 100 %, apuntar las cifras en `capacidad.env` y no cambiarlas durante la campaña. `N` es siempre el mismo en las dos nubes.
 
 ```bash
 export URL=http://<DNS del ALB o IP del Application Gateway>
-export N=200000
 ./ejecutar.sh aws calibracion 1
-export CAPACIDAD=<la menor de las dos>
 ```
 
 ## 2. Lanzar una repetición
@@ -65,7 +78,7 @@ Cada ejecución deja tres ficheros en `results/raw/<nube>/<escenario>/<AAAAMMDD-
 | --- | --- |
 | `.csv.gz` | Todas las peticiones, con hora en milisegundos (UTC) |
 | `.json` | Resumen: peticiones/s, mediana, p95, p99 y errores |
-| `.meta.txt` | Inicio, fin, `N`, `CAPACIDAD`, versión de k6 y commit |
+| `.meta.txt` | Inicio, fin, `N`, `CAPACIDAD`, versión de k6 y commit (sale `desconocido` si no se ha clonado el repo) |
 
 Copiarlos al repo **antes de destruir el entorno**, desde el portátil y en la raíz del repo:
 
@@ -90,7 +103,7 @@ De dónde sale cada métrica:
 `MINUTO` acorta cada «minuto». Los datos van a `/tmp/ensayo-k6`, nunca a `results/`:
 
 ```bash
-URL=http://127.0.0.1:8000 N=20000 CAPACIDAD=100 MINUTO=2 ./ejecutar.sh aws pico 1
+URL=http://127.0.0.1:8000 MINUTO=2 ./ejecutar.sh aws pico 1
 ```
 
 ## Referencias
