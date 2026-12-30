@@ -68,7 +68,7 @@ Antes de **cada** escenario, comprobar:
 - [ ] El grupo tiene exactamente 2 VMs sanas. Después de `rampa` y `pico` hay que esperar a que se retire la tercera (15 min o más).
 - [ ] Los créditos de CPU de las VMs de Azure (*CPU Credits Remaining*) son 40 o más. Si llegan a 0 durante la prueba, esa repetición se descarta (INC-10).
 
-En `fallo`, desde el portátil: `infra/<nube>/prueba-fallo.sh parar` en el minuto 3 y `arrancar <id>` en el minuto 6. Guardar las horas que muestra el script.
+En `fallo`, desde el portátil: `infra/<nube>/prueba-fallo.sh parar` en el minuto 3 y `arrancar <id>` en el minuto 6. Guardar las horas que muestra el script en un `.notas.txt` junto a los datos ([formato](../results/analysis/README.md#qué-hay-que-apuntar-a-mano)).
 
 ## 3. Recoger los datos
 
