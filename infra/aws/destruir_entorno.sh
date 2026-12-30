@@ -4,14 +4,15 @@
 set -euo pipefail
 
 # Reintenta un borrado hasta 18 veces (3 min): tras borrar el ALB, AWS tarda en soltar
-# sus interfaces de red y mientras tanto responde DependencyViolation.
+# sus interfaces de red y el Target Group, y mientras tanto responde DependencyViolation o
+# ResourceInUse.
 reintentar() {
   local i salida=""
   for i in $(seq 1 18); do
     if salida=$("$@" 2>&1); then return 0; fi
     case "${salida}" in
       *NotFound*|*NotAttached*) return 0 ;;
-      *DependencyViolation*) sleep 10 ;;
+      *DependencyViolation*|*ResourceInUse*) sleep 10 ;;
       *) break ;;
     esac
   done
@@ -73,7 +74,7 @@ TG_ARN=$(aws elbv2 describe-target-groups --region "${AWS_REGION}" \
   --names "${PROJECT_TAG}-tg" --query "TargetGroups[0].TargetGroupArn" --output text 2>/dev/null || true)
 if [[ -n "${TG_ARN}" && "${TG_ARN}" != "None" ]]; then
   echo "Eliminando Target Group..."
-  aws elbv2 delete-target-group --region "${AWS_REGION}" --target-group-arn "${TG_ARN}"
+  reintentar aws elbv2 delete-target-group --region "${AWS_REGION}" --target-group-arn "${TG_ARN}"
 fi
 
 # 5. Eliminar red (Security Groups, Subredes, Route Table, IGW y VPC)
