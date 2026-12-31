@@ -1,0 +1,11 @@
+nube=aws
+escenario=rampa
+repeticion=1
+inicio=2026-12-31T18:34:42Z
+fin=2026-12-31T18:59:54Z
+n=200000
+capacidad=13.4
+minuto=60
+k6=k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)
+commit=desconocido
+codigo_salida=0
