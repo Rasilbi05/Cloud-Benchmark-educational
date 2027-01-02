@@ -1,0 +1,650 @@
+[
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T14:18:58.2702688Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T14:18:46.6350777Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T14:18:46.3563253Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T14:06:52.6986396Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourcegroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T14:06:29.6660764Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/Scaleup/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.INSIGHTS/AUTOSCALESETTINGS/ACPD-BENCH-AUTOESCALADO"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T14:06:29.6660764Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/Scaleup/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T14:06:29.6660764Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/ScaleupResult/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T14:06:29.6232129Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T14:06:28.7325867Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Active",
+    "hora": "2027-01-02T13:59:13.3574325Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Activated/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Updated",
+    "hora": "2027-01-02T13:59:13.357Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Updated/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Active",
+    "hora": "2027-01-02T13:58:55.1079325Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Activated/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Updated",
+    "hora": "2027-01-02T13:58:55.107Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Updated/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:58:02.9072959Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:57:58.9692481Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:57:58.8755011Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:57:47.8989154Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourcegroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:57:27.9314579Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/ScaledownResult/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:57:27.9314579Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/Scaledown/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.INSIGHTS/AUTOSCALESETTINGS/ACPD-BENCH-AUTOESCALADO"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:57:27.9314579Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/Scaledown/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:57:27.9009354Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:57:27.6040573Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:57:19.9992873Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:57:15.2471245Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:57:15.1533746Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:56:34.974523Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:56:31.7002587Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:56:31.5752618Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:55:53.7689292Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:55:48.528493Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:55:48.43474Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:55:09.2810103Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:55:05.1272796Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:55:05.0335285Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:54:26.8913349Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:54:21.5646011Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:54:21.4396043Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:53:41.6557332Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:53:38.3234788Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:53:38.2297273Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:52:59.8567843Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:52:55.4237324Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:52:55.3456047Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:52:25.476501Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:52:22.1670775Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:52:22.042071Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:51:45.1490629Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:51:38.7138581Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:51:38.6357309Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:51:01.1649004Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:50:55.3251916Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:50:55.2314344Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:50:17.7637609Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:50:12.2042372Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:50:12.0636104Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:49:35.5238034Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:49:28.619832Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:49:28.541707Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:48:49.9661742Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:48:45.0632761Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:48:44.9538902Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:48:06.6540091Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:48:01.5005972Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:48:01.4224798Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:47:53.2410365Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:47:46.2135874Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:47:46.057338Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:36:57.6204272Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourcegroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:36:29.3651267Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/Scaleup/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.INSIGHTS/AUTOSCALESETTINGS/ACPD-BENCH-AUTOESCALADO"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:36:29.3651267Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/Scaleup/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:36:29.3651267Z",
+    "op": "Microsoft.Insights/AutoscaleSettings/ScaleupResult/Action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:36:29.3231057Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:36:28.3856082Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/write",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:22:20.2584285Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:22:17.2599347Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:22:17.1505516Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:22:07.5973013Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:22:01.9289611Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:22:01.8352113Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Resolved",
+    "hora": "2027-01-02T13:18:03.4988795Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Resolved/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Resolved",
+    "hora": "2027-01-02T13:16:07.933Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Resolved/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS/VIRTUALMACHINES/0"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:15:55.8951134Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/start/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Updated",
+    "hora": "2027-01-02T13:15:50.742Z",
+    "op": "Microsoft.Resourcehealth/healthevent/InProgress/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS/VIRTUALMACHINES/0"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:15:50.428113Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/start/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:15:50.1156198Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/start/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Active",
+    "hora": "2027-01-02T13:13:58.6907055Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Activated/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Updated",
+    "hora": "2027-01-02T13:13:58.69Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Updated/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:12:55.0001627Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/poweroff/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Active",
+    "hora": "2027-01-02T13:12:51.419Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Activated/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS/VIRTUALMACHINES/0"
+  },
+  {
+    "estado": "Updated",
+    "hora": "2027-01-02T13:12:51.378Z",
+    "op": "Microsoft.Resourcehealth/healthevent/Updated/action",
+    "recurso": "/SUBSCRIPTIONS/<id>/RESOURCEGROUPS/ACPD-BENCH-AZURE/PROVIDERS/MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/ACPD-BENCH-VMSS/VIRTUALMACHINES/0"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:12:51.177714Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/poweroff/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:12:51.0839625Z",
+    "op": "Microsoft.Compute/virtualMachineScaleSets/poweroff/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Compute/virtualMachineScaleSets/acpd-bench-vmss"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:10:43.0633921Z",
+    "op": "Microsoft.Insights/autoscalesettings/write",
+    "recurso": "/subscriptions/<id>/resourcegroups/acpd-bench-azure/providers/Microsoft.Insights/autoscalesettings/acpd-bench-autoescalado"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:09:40.189095Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:09:36.028237Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:09:35.9188626Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:09:22.3215621Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:09:20.4429166Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:09:20.349167Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:03:51.6582444Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:03:48.3172263Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:03:48.2234756Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:03:07.9374694Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:03:04.6552262Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:03:04.5614786Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Succeeded",
+    "hora": "2027-01-02T13:02:23.9787776Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Accepted",
+    "hora": "2027-01-02T13:02:21.3583848Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  },
+  {
+    "estado": "Started",
+    "hora": "2027-01-02T13:02:21.2646362Z",
+    "op": "Microsoft.Network/applicationGateways/backendhealth/action",
+    "recurso": "/subscriptions/<id>/resourceGroups/acpd-bench-azure/providers/Microsoft.Network/applicationGateways/acpd-bench-appgw"
+  }
+]
